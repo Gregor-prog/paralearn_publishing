@@ -1,2 +1,24 @@
 @import "tailwindcss";
 
+@keyframes barFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(10deg); }
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Manrope', sans-serif;
+  background-color: #F3EEE3;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #F3EEE3;
+  color: #1A1917;
+}

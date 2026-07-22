@@ -1,76 +1,225 @@
-import ayobami from "../assets/team/img91.jpg"
-import IK from "../assets/team/img93.jpg"
-import feyi from "../assets/team/img97.jpg"
-import favourm from "../assets/team/img99.jpg"
-import favourf from "../assets/team/img101.jpg"
-import ade from "../assets/team/img103.jpg"
-import target from "../assets/20943892.jpg"
-import process from "../assets/7456408.jpg"
-import 'typeface-montserrat'
-import 'typeface-lora'
-import Navbar from "../components/Nav"
-import Footer from "../components/footer"
-import SEO from "../components/SEO"
-function About(){
-    const team = [
-        {pic:ayobami, name:"Michael Ayobami", role:"Design Lead"},
-        {pic:IK, name:"Evander Ikechukwu", role:"Director"},
-        {pic:feyi, name:"Miracle Oluwafeyidemilade", role:"Media Manager"},
-        {pic:favourm, name:"Adeoye Favour", role:"Research Writing Lead"},
-        {pic:favourf, name:"Akinwamide Favour", role:"Writer"},
-        {pic:ade, name:"TaiwoAde-Onojobi", role:"Designer"}
-    ]
-    return <div className="flex flex-col bg-[white] w-[100vw]">
-      <SEO 
-              title="Home | Parakletus Publishing"
-              description="From manuscript to market—fast, affordable, and personalized publishing support."
-              keywords = "about parekletus,publish, Nigeria, African publish, amazon KDP"
-            />
-        <Navbar/>
-        <div className="flex flex-row items-center gap-5 h-[500px] mt-[80px]">
-            <div data-aos='slide-right' className="bg-[#026459] p-[45px] text-left sm:w-[50%] h-full flex flex-col  justify-center w-[100%]">
-            <p className="font-bold text-5xl text-white " style={{fontFamily:"Montserrat"}}>Mission Statement</p>
-            <p className="text-2xl text-[#a3a3a3]" style={{fontFamily:"lora"}}>"Re‑inventing traditional publishing by empowering authors
-            through AI technology and one-on-one support."</p>
-            </div>
-            <div className="w-[40%] hidden sm:block" data-aos='slide-left'>
-                <img src={target} alt="target" />
-            </div>
-        </div>
-        {/* <div className="py-16 px-6 md:px-20 bg-[#f9f9f9] text-center">
-      <h2 className="text-3xl md:text-4xl font-bold mb-10 text-gray-800">Meet the Team</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-        {team.map((ind, index) => (
-          <div key={index} data-aos='fade-top' className="bg-white p-6 rounded-xl shadow-md hover:shadow-xl transition duration-300 relative overflow-hidden"> */}
-            {/* <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" className="absolute w-[250px] -top-[20px] left-[50px] z-[1]">
-                <path fill="#3AEBD8" d="M47.3,-67.2C55.7,-59.1,52.8,-37.7,58,-19.4C63.3,-1,76.7,14.1,76.2,27.6C75.7,41.1,61.3,52.8,46.3,64.5C31.3,76.1,15.6,87.7,-0.9,88.9C-17.5,90.2,-35,81.3,-43.4,67.4C-51.7,53.6,-50.8,34.9,-53.6,19.2C-56.3,3.4,-62.6,-9.5,-61.5,-22.2C-60.4,-34.9,-51.9,-47.3,-40.5,-54.4C-29,-61.5,-14.5,-63.1,2.5,-66.6C19.5,-70,39,-75.3,47.3,-67.2Z" transform="translate(100 100)" />
-            </svg> */}
-            {/* <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" className="absolute w-[500px] top-0 left-0 z-[1]">
-                <path fill="#026459" d="M51.1,-69.2C66.9,-59,80.6,-44.8,86.7,-27.8C92.8,-10.7,91.1,9.2,84.5,26.8C77.9,44.5,66.4,60,51.4,70.5C36.5,81.1,18.3,86.8,0.5,86.2C-17.3,85.5,-34.6,78.4,-48.8,67.6C-63,56.8,-74.2,42.3,-80.3,25.6C-86.4,8.9,-87.5,-9.9,-82,-26.7C-76.6,-43.4,-64.8,-58.1,-50,-68.7C-35.3,-79.3,-17.6,-85.8,0,-85.9C17.7,-85.9,35.4,-79.5,51.1,-69.2Z" transform="translate(100 100)" />
-            </svg> */}
-            {/* <img
-              src={ind.pic}
-              alt={ind.name}
-              className="w-32 h-32 mx-auto rounded-full object-cover mb-4 drop-shadow-xl drop-shadow-black z-[10] relative"
-            /> */}
-            {/* <p className="text-xl font-semibold text-gray-900  z-[10] relative text-center">{ind.name}</p> */}
-            {/* <p className="text-sm text-gray-500 relative z-[10]">{ind.role}</p> */}
-          {/* </div>
-        ))}
-      </div>
-    </div> */}
-    <div className="flex flex-row-reverse items-center gap-5 h-[500px]  ">
-            <div data-aos='slide-left' className="bg-[#36042b] p-[45px] text-left sm:w-[50%] h-full flex flex-col  justify-center w-[100%]">
-            <p className="font-bold text-5xl text-white " style={{fontFamily:"Montserrat"}}>Process Overview</p>
-            <p className="text-2xl text-[#a3a3a3]" style={{fontFamily:"lora"}}>"Learn how we streamline every step—from project planning to
-                distribution—in just 3–6 months."</p>
-            </div>
-            <div className="w-[40%] hidden sm:block" data-aos='slide-right'>
-                <img src={process} alt="target" />
-            </div>
-        </div>
-        <Footer/>
-    </div>
-}
+import React from "react";
+import { Link } from "react-router-dom";
+import Navbar from "../components/Navbar";
+import Footer from "../components/footer";
 
-export default About
+import heroImg from "../assets/prince-akachi-s6tVlDVKz38-unsplash.jpg";
+import evanderImg from "../assets/team/img101.jpg";
+import faithImg from "../assets/team/img93.jpg";
+import favourImg from "../assets/team/img91.jpg";
+import taiwoImg from "../assets/team/img97.jpg";
+import edwinImg from "../assets/team/img99.jpg";
+
+export default function About() {
+  const team = [
+    { avatar: evanderImg, name: "Evander Ikechukwu", role: "Director", bio: "Leads Parakletus's vision for accessible, author-first publishing across Africa." },
+    { avatar: faithImg, name: "Faith Olowodunoye", role: "Media Manager", bio: "Shapes how Parakletus shows up online and builds community with authors." },
+    { avatar: favourImg, name: "Akinwamide Favour", role: "Writer", bio: "Crafts manuscripts and editorial guidance across fiction and non-fiction." },
+    { avatar: taiwoImg, name: "Taiwo Ade-Onojobi", role: "Designer", bio: "Designs covers and layouts that give every book a distinct identity." },
+    { avatar: edwinImg, name: "Edwin Omorowa", role: "Writer", bio: "Supports authors from first draft to final manuscript." },
+  ];
+
+  const steps = [
+    { num: "1", title: "Plan", desc: "Consult on your goals, audience, and manuscript scope." },
+    { num: "2", title: "Write & Edit", desc: "Develop and refine your manuscript with our editorial team." },
+    { num: "3", title: "Design", desc: "Cover, layout, and typesetting that fit your book's voice." },
+    { num: "4", title: "Print & Publish", desc: "Produce physical and digital editions, ready for readers." },
+    { num: "5", title: "Market & Distribute", desc: "Promote your book and get it in front of the right audience." },
+  ];
+
+  return (
+    <div style={{ background: "#F3EEE3", minHeight: "100vh", fontFamily: "'Manrope', sans-serif" }}>
+      <Navbar />
+
+      {/* Header */}
+      <section style={{ padding: "64px 0 56px", boxSizing: "border-box" }}>
+        <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 64px)", boxSizing: "border-box" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "22px" }}>
+            <span style={{ position: "relative", display: "inline-block", width: "20px", height: "20px", flexShrink: 0 }}>
+              <span style={{ position: "absolute", top: "50%", left: "50%", width: "20px", height: "3.5px", background: "#4A3AEB", borderRadius: "2px", transform: "translate(-50%,-50%) rotate(0deg)" }}></span>
+              <span style={{ position: "absolute", top: "50%", left: "50%", width: "20px", height: "3.5px", background: "#4A3AEB", borderRadius: "2px", transform: "translate(-50%,-50%) rotate(60deg)" }}></span>
+              <span style={{ position: "absolute", top: "50%", left: "50%", width: "20px", height: "3.5px", background: "#4A3AEB", borderRadius: "2px", transform: "translate(-50%,-50%) rotate(120deg)" }}></span>
+            </span>
+            <span style={{ fontSize: "13px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#726C60" }}>
+              About Us
+            </span>
+          </div>
+          <h1 style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: "clamp(32px, 4.6vw, 54px)", lineHeight: 1.12, letterSpacing: "-0.01em", color: "#1A1917", margin: "0 0 24px", maxWidth: "820px" }}>
+            Our mission &amp; vision
+          </h1>
+          <p style={{ fontSize: "clamp(16px, 1.6vw, 19px)", color: "#726C60", maxWidth: "660px", lineHeight: 1.65, margin: 0 }}>
+            Re‑inventing traditional publishing by empowering authors through AI technology and one‑on‑one support.
+          </p>
+        </div>
+      </section>
+
+      {/* Story */}
+      <section style={{ padding: "0 0 40px", boxSizing: "border-box" }}>
+        <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 64px)", display: "flex", gap: "56px", flexWrap: "wrap", alignItems: "center", boxSizing: "border-box" }}>
+          <div style={{ flex: "1 1 380px", minWidth: "280px", height: "360px", borderRadius: "32px", overflow: "hidden" }}>
+            <img src={heroImg} alt="Author working with the team" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+          </div>
+          <div style={{ flex: "1 1 380px", minWidth: "280px", display: "flex", flexDirection: "column", gap: "16px" }}>
+            <span style={{ fontSize: "13px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#4A3AEB" }}>Our story</span>
+            <h2 style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: "clamp(24px, 3vw, 32px)", color: "#1A1917", margin: 0, lineHeight: 1.2 }}>
+              Bringing the writer in you to life
+            </h2>
+            <p style={{ fontSize: "15.5px", lineHeight: 1.7, color: "#726C60", margin: 0 }}>
+              Parakletus Publishing exists so that finishing a manuscript is the beginning of your journey, not the end of it. We pair one‑on‑one editorial support with AI‑assisted tools to help authors across Nigeria and beyond move from a first draft to a published, marketed book.
+            </p>
+            <p style={{ fontSize: "15.5px", lineHeight: 1.7, color: "#726C60", margin: 0 }}>
+              We design, print, and market every form of literary work — fiction, non‑fiction, research papers, and statements of purpose — always in your name and your voice.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Team */}
+      <section style={{ padding: "56px 0 32px", boxSizing: "border-box" }}>
+        <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 64px)", boxSizing: "border-box" }}>
+          <h2 style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: "clamp(24px, 3vw, 34px)", color: "#1A1917", margin: "0 0 8px" }}>
+            The people behind Parakletus
+          </h2>
+          <p style={{ fontSize: "15px", color: "#726C60", margin: "0 0 36px", maxWidth: "560px" }}>
+            A small team of writers, editors, and builders working directly with every author we take on.
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "22px" }}>
+            {team.map((member, idx) => (
+              <div
+                key={idx}
+                style={{
+                  flex: "1 1 200px",
+                  maxWidth: "230px",
+                  background: "#FFFFFF",
+                  border: "1.5px solid rgba(26,25,23,0.12)",
+                  borderRadius: "26px",
+                  padding: "26px 20px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  textAlign: "center",
+                  gap: "6px",
+                  boxSizing: "border-box",
+                }}
+              >
+                <div style={{ width: "80px", height: "80px", marginBottom: "8px", borderRadius: "50%", overflow: "hidden", border: "2px solid #4A3AEB" }}>
+                  <img src={member.avatar} alt={member.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                </div>
+                <span style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700, fontSize: "15.5px", color: "#1A1917" }}>{member.name}</span>
+                <span style={{ fontSize: "12px", fontWeight: 700, color: "#4A3AEB", textTransform: "uppercase", letterSpacing: "0.04em" }}>{member.role}</span>
+                <p style={{ fontSize: "13px", color: "#726C60", lineHeight: 1.5, margin: "6px 0 0" }}>{member.bio}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How We Work */}
+      <section style={{ padding: "56px 0 32px", boxSizing: "border-box" }}>
+        <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 64px)", boxSizing: "border-box" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "24px", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "36px" }}>
+            <div>
+              <h2 style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: "clamp(24px, 3vw, 34px)", color: "#1A1917", margin: "0 0 8px" }}>
+                How we work
+              </h2>
+              <p style={{ fontSize: "15px", color: "#726C60", margin: 0, maxWidth: "520px" }}>
+                Learn how we streamline every step — from project planning to distribution — in just 3–6 months.
+              </p>
+            </div>
+            <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", padding: "10px 20px", borderRadius: "100px", background: "#DCF454", color: "#1A1917", fontWeight: 800, fontSize: "13px", textTransform: "uppercase", letterSpacing: "0.03em" }}>
+              3–6 months, start to finish
+            </span>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "20px" }}>
+            {steps.map((item, idx) => (
+              <div
+                key={idx}
+                style={{
+                  flex: "1 1 190px",
+                  maxWidth: "220px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "12px",
+                  alignItems: "flex-start",
+                  background: "#FFFFFF",
+                  border: "1.5px solid rgba(26,25,23,0.12)",
+                  borderRadius: "24px",
+                  padding: "24px",
+                  boxSizing: "border-box",
+                }}
+              >
+                <span
+                  style={{
+                    width: "34px",
+                    height: "34px",
+                    borderRadius: "50%",
+                    background: "#1A1917",
+                    color: "#F3EEE3",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontFamily: "'Poppins', sans-serif",
+                    fontWeight: 800,
+                    fontSize: "13px",
+                    flexShrink: 0,
+                  }}
+                >
+                  {item.num}
+                </span>
+                <span style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700, fontSize: "16px", color: "#1A1917" }}>{item.title}</span>
+                <p style={{ fontSize: "13px", color: "#726C60", lineHeight: 1.5, margin: 0 }}>{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Box */}
+      <section style={{ padding: "40px 0 96px", boxSizing: "border-box" }}>
+        <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 64px)", boxSizing: "border-box" }}>
+          <div
+            style={{
+              background: "#1A1917",
+              borderRadius: "40px",
+              padding: "clamp(32px, 5vw, 56px)",
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "28px",
+              alignItems: "center",
+              justifyContent: "space-between",
+              boxSizing: "border-box",
+            }}
+          >
+            <h2 style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: "clamp(22px, 2.6vw, 30px)", color: "#F3EEE3", margin: 0, flex: "1 1 320px" }}>
+              Ready to start your book?
+            </h2>
+            <Link
+              to="/contact"
+              style={{
+                flexShrink: 0,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "10px",
+                padding: "16px 28px",
+                borderRadius: "100px",
+                background: "#F3EEE3",
+                color: "#1A1917",
+                textDecoration: "none",
+                fontWeight: 700,
+                fontSize: "15px",
+                transition: "all 0.2s ease",
+              }}
+            >
+              Talk to us
+              <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", borderRadius: "50%", background: "#4A3AEB", color: "#F3EEE3", fontSize: "13px" }}>
+                ↗
+              </span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+}

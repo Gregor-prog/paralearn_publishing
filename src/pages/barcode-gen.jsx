@@ -1,19 +1,14 @@
-import BarcodeGenComponent from "../components/barcodeGenComp";
+import React from "react";
+import Navbar from "../components/Navbar";
 import Footer from "../components/footer";
-import Navbar from "../components/Nav";
-import SEO from "../components/SEO"
+import BarcodeGenComponent from "../components/barcodeGenComp";
 
-function BarcodeGen(){
-    return <div>
-        <SEO 
-        title="Home | Parakletus Publishing"
-        description="From manuscript to market—fast, affordable, and personalized publishing support."
-        keywords = "barcode generator, ISBN, generate Bar code"
-      />
-        <Navbar/>
-        <BarcodeGenComponent/>
-        <Footer/>
+export default function BarcodeGenPage() {
+  return (
+    <div style={{ background: "#F3EEE3", minHeight: "100vh", fontFamily: "'Manrope', sans-serif" }}>
+      <Navbar />
+      <BarcodeGenComponent />
+      <Footer />
     </div>
+  );
 }
-
-export default BarcodeGen

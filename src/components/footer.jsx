@@ -1,106 +1,286 @@
-import { FaFacebookF, FaTwitter, FaInstagram, FaLinkedin } from 'react-icons/fa';
-import logo from "../assets/logo_1.jpg"
-import { Link } from 'react-router-dom';
-import { Subscribe } from "../helper/newsLetterSub";
-import { sendEmail } from "../helper/sendEmail";
-import { useState } from 'react';
-import { Toaster,toast } from 'sonner';
-function Footer() {
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import logo from "../assets/logo_1.jpg";
 
-      const [emailState, setEmailState] = useState("")
-      async function newsLetter(e){
-          e.preventDefault()
-          const formData = new FormData(e.target)
-          const email = formData.get('email')
-          console.log(email)
-          setEmailState("")
-          try {
-              
-          const responseSubscribe = await Subscribe(email)
-          const responseEmail = await sendEmail(email)
-  
-          if(responseEmail.ok && responseSubscribe.ok){
-              toast.success("You have registered for our newsLetter, an email will be sent shortly")
-          }
-  
-          } catch (error) {
-              if(error){
-                  console.log(error)
-                  console.log('an error occured')
-                  toast.error("an error occured, try again later")
-              }
-          }
-      }
+export default function Footer() {
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
 
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    if (email.trim()) {
+      setSent(true);
+    }
+  };
 
   return (
-    <footer className="bg-[#0a0a0a] text-white py-10 px-6 md:px-20">
-    <Toaster richColors position='top-right'/>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
-        
-        {/* Logo & Mission */}
-        <div>
-                    <img src={logo} alt=""  className="w-[90px] m-auto"/>
-          <h2 className="text-2xl font-bold mb-4 text-[#ff4d4f]">Parakletus Publishing</h2>
-          <p className="text-sm text-gray-400">
-            Transforming manuscripts into masterpieces. We empower authors with faster timelines, global reach, and affordable publishing services.
-          </p>
-        </div>
-
-        {/* Services */}
-        <div>
-          <h3 className="text-lg font-semibold mb-3">Services</h3>
-          <ul className="space-y-2 text-sm text-gray-400">
-            <li><a href="https://tinyurl.com/4p8bn245">Book Editing</a></li>
-            <li><a href="https://tinyurl.com/4p8bn245">Cover Design</a></li>
-            <li><a href="https://tinyurl.com/4p8bn245">Marketing</a></li>
-            <li><a href="https://tinyurl.com/4p8bn245">Distribution</a></li>
-          </ul>
-        </div>
-
-        {/* Company */}
-        <div>
-          <h3 className="text-lg font-semibold mb-3">Company</h3>
-          <ul className="space-y-2 text-sm text-gray-400">
-            <li><Link to="/about">About Us</Link></li>
-            <li><Link to="/#stat">Testimonials</Link></li>
-            <li><Link to="/services">Services</Link></li>
-            <li><Link to="/contact">Contact</Link></li>
-            <li><Link to="/barcode-gen">Barcode Generator</Link></li>
-          </ul>
-        </div>
-
-        {/* Newsletter & Social */}
-        <div>
-          <h3 className="text-lg font-semibold mb-3">Join Our Community</h3>
-          <p className="text-sm mb-2 text-gray-400">Subscribe for writing tips, events, and publishing resources.</p>
-          
-            <form action="" onSubmit={(e) => {newsLetter(e)}} className='flex overflow-hidden rounded-md mb-4'>
-              <input
-              type="email"
-              placeholder="you@example.com"
-              className="w-[70px] px-3 py-2 text-[black] bg-[#313131]"
-              onChange={(e) => setEmailState(e.target.value)} value={emailState}
-              name='email'
+    <footer
+      style={{
+        background: "#F3EEE3",
+        borderTop: "1px solid rgba(26,25,23,0.12)",
+        fontFamily: "'Manrope', sans-serif",
+        color: "#1A1917",
+        boxSizing: "border-box",
+      }}
+    >
+      <div
+        style={{
+          maxWidth: "1280px",
+          margin: "0 auto",
+          padding: "64px 24px 32px",
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "48px",
+          justifyContent: "space-between",
+          boxSizing: "border-box",
+        }}
+      >
+        <div style={{ flex: "1 1 240px", maxWidth: "320px", display: "flex", flexDirection: "column", gap: "14px" }}>
+          <Link to="/" style={{ display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}>
+            <img
+              src={logo}
+              alt="Parakletus Publishing"
+              style={{ width: "36px", height: "36px", objectFit: "contain", borderRadius: "8px" }}
             />
-            <button className="bg-[#ff4d4f] text-white px-4">Subscribe</button>
-            </form>
-          <div className="flex gap-4 text-[#ff4d4f] text-xl">
-            <a href="https://www.facebook.com/dparakletus/"><FaFacebookF /></a>
-            <a href="https://twitter.com/parakletus_ng"><FaTwitter /></a>
-            <a href="https://www.instagram.com/parakletus.pub/"><FaInstagram /></a>
-            <a href="https://www.linkedin.com/company/parakletus-hub-nigeria/?originalSubdomain=ng"><FaLinkedin /></a>
+            <span style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: "16px", color: "#1A1917" }}>
+              Parakletus Publishing
+            </span>
+          </Link>
+          <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.6, color: "#726C60", maxWidth: "280px" }}>
+            Bringing the writer in you to life — with personalized support and AI-powered publishing tools.
+          </p>
+          <div style={{ display: "flex", gap: "10px", marginTop: "6px" }}>
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Instagram"
+              style={{
+                width: "36px",
+                height: "36px",
+                borderRadius: "50%",
+                border: "1.5px solid rgba(26,25,23,0.18)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                textDecoration: "none",
+                color: "#1A1917",
+                fontSize: "11px",
+                fontWeight: 700,
+                transition: "all 0.2s ease",
+              }}
+            >
+              IG
+            </a>
+            <a
+              href="https://x.com"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="X"
+              style={{
+                width: "36px",
+                height: "36px",
+                borderRadius: "50%",
+                border: "1.5px solid rgba(26,25,23,0.18)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                textDecoration: "none",
+                color: "#1A1917",
+                fontSize: "11px",
+                fontWeight: 700,
+                transition: "all 0.2s ease",
+              }}
+            >
+              X
+            </a>
+            <a
+              href="https://linkedin.com"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn"
+              style={{
+                width: "36px",
+                height: "36px",
+                borderRadius: "50%",
+                border: "1.5px solid rgba(26,25,23,0.18)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                textDecoration: "none",
+                color: "#1A1917",
+                fontSize: "11px",
+                fontWeight: 700,
+                transition: "all 0.2s ease",
+              }}
+            >
+              in
+            </a>
+            <a
+              href="https://facebook.com"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Facebook"
+              style={{
+                width: "36px",
+                height: "36px",
+                borderRadius: "50%",
+                border: "1.5px solid rgba(26,25,23,0.18)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                textDecoration: "none",
+                color: "#1A1917",
+                fontSize: "11px",
+                fontWeight: 700,
+                transition: "all 0.2s ease",
+              }}
+            >
+              f
+            </a>
           </div>
         </div>
 
+        <div style={{ flex: "0 1 140px", display: "flex", flexDirection: "column", gap: "10px" }}>
+          <span
+            style={{
+              fontSize: "13px",
+              fontWeight: 800,
+              textTransform: "uppercase",
+              letterSpacing: "0.05em",
+              color: "#1A1917",
+              marginBottom: "4px",
+            }}
+          >
+            Quick Links
+          </span>
+          <Link to="/" style={{ textDecoration: "none", color: "#726C60", fontSize: "14px" }}>
+            Home
+          </Link>
+          <Link to="/about" style={{ textDecoration: "none", color: "#726C60", fontSize: "14px" }}>
+            About
+          </Link>
+          <Link to="/services" style={{ textDecoration: "none", color: "#726C60", fontSize: "14px" }}>
+            Services
+          </Link>
+          <Link to="/blog" style={{ textDecoration: "none", color: "#726C60", fontSize: "14px" }}>
+            Blog
+          </Link>
+          <Link to="/contact" style={{ textDecoration: "none", color: "#726C60", fontSize: "14px" }}>
+            Contact
+          </Link>
+        </div>
+
+        <div style={{ flex: "0 1 140px", display: "flex", flexDirection: "column", gap: "10px" }}>
+          <span
+            style={{
+              fontSize: "13px",
+              fontWeight: 800,
+              textTransform: "uppercase",
+              letterSpacing: "0.05em",
+              color: "#1A1917",
+              marginBottom: "4px",
+            }}
+          >
+            Legal
+          </span>
+          <a href="#" style={{ textDecoration: "none", color: "#726C60", fontSize: "14px" }}>
+            Privacy Policy
+          </a>
+          <a href="#" style={{ textDecoration: "none", color: "#726C60", fontSize: "14px" }}>
+            Terms of Service
+          </a>
+        </div>
+
+        <div style={{ flex: "1 1 280px", maxWidth: "340px", display: "flex", flexDirection: "column", gap: "12px" }}>
+          <span
+            style={{
+              fontSize: "13px",
+              fontWeight: 800,
+              textTransform: "uppercase",
+              letterSpacing: "0.05em",
+              color: "#1A1917",
+            }}
+          >
+            Newsletter
+          </span>
+          <p style={{ margin: 0, fontSize: "14px", color: "#726C60", lineHeight: 1.5 }}>
+            Writing tips and publishing news, occasionally.
+          </p>
+          {!sent ? (
+            <form onSubmit={handleSubscribe} style={{ display: "flex", gap: "8px" }}>
+              <input
+                type="email"
+                required
+                placeholder="Email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  padding: "12px 14px",
+                  borderRadius: "100px",
+                  border: "1.5px solid rgba(26,25,23,0.18)",
+                  fontSize: "14px",
+                  fontFamily: "'Manrope', sans-serif",
+                  background: "#FCFAF6",
+                  color: "#1A1917",
+                  boxSizing: "border-box",
+                }}
+              />
+              <button
+                type="submit"
+                style={{
+                  flexShrink: 0,
+                  padding: "12px 18px",
+                  borderRadius: "100px",
+                  border: "none",
+                  background: "#1A1917",
+                  color: "#F3EEE3",
+                  fontWeight: 700,
+                  fontSize: "13px",
+                  cursor: "pointer",
+                }}
+              >
+                Join
+              </button>
+            </form>
+          ) : (
+            <div
+              style={{
+                padding: "12px 16px",
+                borderRadius: "16px",
+                background: "rgba(74,58,235,0.1)",
+                color: "#4A3AEB",
+                fontSize: "14px",
+                fontWeight: 600,
+              }}
+            >
+              You're on the list — thank you!
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Footer Bottom */}
-      <div className="border-t border-gray-700 mt-10 pt-6 text-center text-sm text-gray-500">
-        &copy; {new Date().getFullYear()} Parakletus Publishing. All rights reserved.
+      <div style={{ borderTop: "1px solid rgba(26,25,23,0.1)" }}>
+        <div
+          style={{
+            maxWidth: "1280px",
+            margin: "0 auto",
+            padding: "20px 24px",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "12px",
+            justifyContent: "space-between",
+            fontSize: "13px",
+            color: "#726C60",
+            boxSizing: "border-box",
+          }}
+        >
+          <span>© {new Date().getFullYear()} Parakletus Publishing. All rights reserved.</span>
+          <span>Lagos, Nigeria</span>
+        </div>
       </div>
     </footer>
   );
 }
-
-export default Footer;

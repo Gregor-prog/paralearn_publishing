@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"></link>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap"></link>
+<style>
+  body { margin: 0; background: #F3EEE3; }
+  html { scroll-behavior: smooth; }
+  @keyframes barFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes floatSlow { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(10deg); } }
+</style>
+</helmet>
+<dc-import name="Header" current="tools" hint-size="100%,76px"></dc-import>
+
+<div style="background:#F3EEE3">
+
+<section style="padding:64px 0 40px;box-sizing:border-box">
+  <div style="max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,64px);box-sizing:border-box">
+    <div ref="{{ registerTitle }}" style="{{ titleReveal }}">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px">
+      <span style="position:relative;display:inline-block;width:20px;height:20px;flex-shrink:0;animation:floatSlow 5s ease-in-out infinite">
+        <span style="position:absolute;top:50%;left:50%;width:20px;height:3.5px;background:#4A3AEB;border-radius:2px;transform:translate(-50%,-50%) rotate(0deg)"></span>
+        <span style="position:absolute;top:50%;left:50%;width:20px;height:3.5px;background:#4A3AEB;border-radius:2px;transform:translate(-50%,-50%) rotate(60deg)"></span>
+        <span style="position:absolute;top:50%;left:50%;width:20px;height:3.5px;background:#4A3AEB;border-radius:2px;transform:translate(-50%,-50%) rotate(120deg)"></span>
+      </span>
+      <span style="font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#726C60">Free tool</span>
+    </div>
+    <h1 style="font-family:'Poppins',sans-serif;font-weight:800;font-size:clamp(32px,4.6vw,54px);line-height:1.12;letter-spacing:-0.01em;color:#1A1917;margin:0 0 24px;max-width:760px">ISBN Barcode Generator</h1>
+    <p style="font-family:'Manrope',sans-serif;font-size:clamp(16px,1.6vw,19px);color:#726C60;max-width:660px;line-height:1.65;margin:0">Generate a print-ready, scannable barcode for your book's back cover. Enter your ISBN-10 or ISBN-13 — we validate it and build the EAN-13 barcode automatically.</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding:0 0 32px;box-sizing:border-box">
+  <div style="max-width:720px;margin:0 auto;padding:0 clamp(20px,4vw,64px);box-sizing:border-box">
+    <div ref="{{ registerTool }}" style="{{ toolReveal }}">
+    <div style="background:#FFFFFF;border:1.5px solid rgba(26,25,23,0.12);border-radius:32px;padding:clamp(24px,4vw,40px);box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label style="font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;color:#1A1917">ISBN-10 or ISBN-13</label>
+        <input type="text" value="{{ inputValue }}" onChange="{{ handleInput }}" placeholder="e.g. 9781234567897 or 0-13-110362-8" style="padding:16px 18px;border-radius:16px;border:1.5px solid rgba(26,25,23,0.16);font-size:16px;font-family:'Manrope',sans-serif;background:#FCFAF6;color:#1A1917;box-sizing:border-box;letter-spacing:0.02em;transition:border-color 0.2s ease,box-shadow 0.2s ease" style-focus="border-color:#4A3AEB;box-shadow:0 0 0 4px rgba(74,58,235,0.12)" />
+      </div>
+
+      <sc-if value="{{ stateEmpty }}" hint-placeholder-val="{{ true }}">
+        <p style="margin:0;font-family:'Manrope',sans-serif;font-size:14px;color:#726C60">Enter an ISBN above to generate your barcode.</p>
+      </sc-if>
+
+      <sc-if value="{{ stateError }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:14px 18px;border-radius:16px;background:rgba(194,69,59,0.08);color:#B23A30;font-family:'Manrope',sans-serif;font-size:14px;font-weight:600">{{ errorMessage }}</div>
+      </sc-if>
+
+      <sc-if value="{{ stateResult }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div key="{{ code13 }}" style="background:#FFFFFF;border:1px solid rgba(26,25,23,0.14);border-radius:20px;padding:24px;display:flex;align-items:center;justify-content:center">
+            <svg ref="{{ svgRef }}" viewBox="{{ viewBox }}" width="{{ svgWidth }}" height="{{ svgHeight }}" style="display:block;width:100%;max-width:{{ svgWidth }}px;height:auto">
+              <rect x="0" y="0" width="{{ svgWidth }}" height="{{ svgHeight }}" fill="#FFFFFF"></rect>
+              <sc-for list="{{ bars }}" as="bar" hint-placeholder-count="60">
+                <rect x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar.width }}" height="{{ bar.height }}" fill="#000000" style="{{ bar.style }}"></rect>
+              </sc-for>
+              <g style="opacity:0;animation:barFadeIn 0.4s ease-out 260ms forwards">
+                <text ref="{{ firstDigitTextRef }}" x="{{ firstDigitX }}" y="{{ textY }}" text-anchor="end" font-family="Courier New, monospace" font-size="16" fill="#000000"></text>
+                <text ref="{{ leftGroupTextRef }}" x="{{ leftGroupX }}" y="{{ textY }}" text-anchor="middle" font-family="Courier New, monospace" font-size="16" letter-spacing="1" fill="#000000"></text>
+                <text ref="{{ rightGroupTextRef }}" x="{{ rightGroupX }}" y="{{ textY }}" text-anchor="middle" font-family="Courier New, monospace" font-size="16" letter-spacing="1" fill="#000000"></text>
+              </g>
+            </svg>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+            <span style="font-family:'Manrope',sans-serif;font-size:13.5px;color:#726C60">ISBN-13: <strong style="color:#1A1917">{{ code13 }}</strong></span>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button onClick="{{ downloadSvg }}" style="padding:12px 20px;border-radius:100px;border:1.5px solid #1A1917;background:transparent;color:#1A1917;font-weight:700;font-size:13.5px;cursor:pointer;font-family:'Manrope',sans-serif;transition:transform 0.15s ease,background 0.15s ease,color 0.15s ease" style-hover="background:#1A1917;color:#F3EEE3" style-active="transform:scale(0.96)">Download SVG</button>
+              <button onClick="{{ downloadPng }}" style="padding:12px 20px;border-radius:100px;border:none;background:#1A1917;color:#F3EEE3;font-weight:700;font-size:13.5px;cursor:pointer;font-family:'Manrope',sans-serif;transition:transform 0.15s ease,background 0.15s ease" style-hover="background:#4A3AEB" style-active="transform:scale(0.96)">Download PNG</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding:40px 0 32px;box-sizing:border-box">
+  <div style="max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,64px);box-sizing:border-box">
+    <div ref="{{ registerTipsHeading }}" style="{{ tipsHeadingReveal }}">
+    <h2 style="font-family:'Poppins',sans-serif;font-weight:800;font-size:clamp(22px,2.8vw,28px);color:#1A1917;margin:0 0 28px">Good to know</h2>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:20px">
+      <div style="flex:1 1 260px;max-width:320px;box-sizing:border-box">
+      <div ref="{{ registerTip1 }}" style="{{ tip1Reveal }}">
+      <div style="background:#FFFFFF;border:1.5px solid rgba(26,25,23,0.12);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;transition:transform 0.25s ease,box-shadow 0.25s ease" style-hover="transform:translateY(-6px);box-shadow:0 18px 32px rgba(26,25,23,0.1)">
+        <span style="font-family:'Poppins',sans-serif;font-weight:700;font-size:16px;color:#1A1917">Where do I get an ISBN?</span>
+        <p style="font-family:'Manrope',sans-serif;font-size:13.5px;color:#726C60;line-height:1.6;margin:0">In Nigeria, ISBNs are issued by the National Library of Nigeria. Each edition — paperback, hardcover, ebook — needs its own number.</p>
+      </div>
+      </div>
+      </div>
+      <div style="flex:1 1 260px;max-width:320px;box-sizing:border-box">
+      <div ref="{{ registerTip2 }}" style="{{ tip2Reveal }}">
+      <div style="background:#FFFFFF;border:1.5px solid rgba(26,25,23,0.12);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;transition:transform 0.25s ease,box-shadow 0.25s ease" style-hover="transform:translateY(-6px);box-shadow:0 18px 32px rgba(26,25,23,0.1)">
+        <span style="font-family:'Poppins',sans-serif;font-weight:700;font-size:16px;color:#1A1917">Where does the barcode go?</span>
+        <p style="font-family:'Manrope',sans-serif;font-size:13.5px;color:#726C60;line-height:1.6;margin:0">Bottom-right corner of the back cover is standard, sitting on a plain white or light background so it stays scannable.</p>
+      </div>
+      </div>
+      </div>
+      <div style="flex:1 1 260px;max-width:320px;box-sizing:border-box">
+      <div ref="{{ registerTip3 }}" style="{{ tip3Reveal }}">
+      <div style="background:#FFFFFF;border:1.5px solid rgba(26,25,23,0.12);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;transition:transform 0.25s ease,box-shadow 0.25s ease" style-hover="transform:translateY(-6px);box-shadow:0 18px 32px rgba(26,25,23,0.1)">
+        <span style="font-family:'Poppins',sans-serif;font-weight:700;font-size:16px;color:#1A1917">Which file should I use?</span>
+        <p style="font-family:'Manrope',sans-serif;font-size:13.5px;color:#726C60;line-height:1.6;margin:0">SVG stays sharp at any size for print. PNG is the easy option for quick previews or digital mockups.</p>
+      </div>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding:24px 0 96px;box-sizing:border-box">
+  <div style="max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,64px);box-sizing:border-box">
+    <div ref="{{ registerCta }}" style="{{ ctaReveal }}">
+    <div style="background:#1A1917;border-radius:40px;padding:clamp(32px,5vw,56px);display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between;box-sizing:border-box">
+      <h2 style="font-family:'Poppins',sans-serif;font-weight:800;font-size:clamp(22px,2.6vw,30px);color:#F3EEE3;margin:0;flex:1 1 320px">Need help getting your book print-ready?</h2>
+      <a href="Services.dc.html" style="flex-shrink:0;display:inline-flex;align-items:center;gap:10px;padding:16px 28px;border-radius:100px;background:#F3EEE3;color:#1A1917;text-decoration:none;font-weight:700;font-size:15px;font-family:'Manrope',sans-serif;transition:transform 0.15s ease,background 0.15s ease" style-hover="background:#DCF454" style-active="transform:scale(0.96)">
+        See our services
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#4A3AEB;color:#F3EEE3;font-size:13px">↗</span>
+      </a>
+    </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<dc-import name="Footer" hint-size="100%,380px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { input: '', revealed: { title: false, tool: false, tipsHeading: false, tip1: false, tip2: false, tip3: false, cta: false } };
+  sectionEls = {};
+  observer = null;
+
+  L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+  G = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+  R = ['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'];
+  PARITY = { 0:'LLLLLL',1:'LLGLGG',2:'LLGGLG',3:'LLGGGL',4:'LGLLGG',5:'LGGLLG',6:'LGGGLL',7:'LGLGLG',8:'LGLGGL',9:'LGGLGL' };
+
+  handleInput = (e) => this.setState({ input: e.target.value });
+
+  computeEanCheckDigit(first12) {
+    let sum = 0;
+    for (let i = 0; i < 12; i++) {
+      const d = parseInt(first12[i], 10);
+      sum += (i % 2 === 0) ? d : d * 3;
+    }
+    const mod = sum % 10;
+    return mod === 0 ? 0 : 10 - mod;
+  }
+
+  validateIsbn10(s) {
+    if (!/^\d{9}[\dXx]$/.test(s)) return false;
+    let sum = 0;
+    for (let i = 0; i < 10; i++) {
+      const c = s[i];
+      const val = c.toUpperCase() === 'X' ? 10 : parseInt(c, 10);
+      sum += (10 - i) * val;
+    }
+    return sum % 11 === 0;
+  }
+
+  isbn10To13(s) {
+    const core = '978' + s.slice(0, 9);
+    return core + this.computeEanCheckDigit(core);
+  }
+
+  parseIsbn(raw) {
+    const cleaned = raw.replace(/[^0-9Xx]/g, '');
+    if (cleaned.length === 10) {
+      if (!this.validateIsbn10(cleaned)) return { error: "That doesn't look right — the ISBN-10 check digit doesn't match." };
+      return { code13: this.isbn10To13(cleaned) };
+    }
+    if (cleaned.length === 13) {
+      if (!/^97[89]/.test(cleaned)) return { error: 'A 13-digit ISBN must start with 978 or 979.' };
+      const check = this.computeEanCheckDigit(cleaned.slice(0, 12));
+      if (check !== parseInt(cleaned[12], 10)) return { error: "That doesn't look right — the ISBN-13 check digit doesn't match." };
+      return { code13: cleaned };
+    }
+    return { error: `Enter a 10 or 13-digit ISBN (${cleaned.length} digit${cleaned.length === 1 ? '' : 's'} so far).` };
+  }
+
+  encodeEan13(code13) {
+    const digits = code13.split('').map(Number);
+    const first = digits[0];
+    const left = digits.slice(1, 7);
+    const right = digits.slice(7, 13);
+    const parity = this.PARITY[first];
+    let bits = '101';
+    left.forEach((d, i) => { bits += parity[i] === 'L' ? this.L[d] : this.G[d]; });
+    bits += '01010';
+    right.forEach((d) => { bits += this.R[d]; });
+    bits += '101';
+    return bits;
+  }
+
+  setSvgRef = (el) => { this.svgEl = el; };
+  setFirstDigitRef = (el) => { this.firstDigitEl = el; };
+  setLeftGroupRef = (el) => { this.leftGroupEl = el; };
+  setRightGroupRef = (el) => { this.rightGroupEl = el; };
+
+  syncBarcodeText = () => {
+    if (this.firstDigitEl) this.firstDigitEl.textContent = this.lastFirstDigitText || '';
+    if (this.leftGroupEl) this.leftGroupEl.textContent = this.lastLeftGroupText || '';
+    if (this.rightGroupEl) this.rightGroupEl.textContent = this.lastRightGroupText || '';
+  };
+
+  registerSection = (key) => (el) => {
+    if (el) this.sectionEls[key] = el;
+  };
+
+  revealStyle(key, delayMs) {
+    const on = !!this.state.revealed[key];
+    const d = delayMs || 0;
+    return {
+      opacity: on ? 1 : 0,
+      transform: on ? 'translateY(0)' : 'translateY(24px)',
+      transition: `opacity 0.6s cubic-bezier(.16,.8,.24,1) ${d}ms, transform 0.6s cubic-bezier(.16,.8,.24,1) ${d}ms`,
+    };
+  }
+
+  componentDidMount() {
+    this.syncBarcodeText();
+    requestAnimationFrame(() => {
+      this.setState((s) => {
+        const revealed = {};
+        Object.keys(s.revealed).forEach((k) => { revealed[k] = true; });
+        return { revealed };
+      });
+    });
+  }
+
+  componentDidUpdate() { this.syncBarcodeText(); }
+
+  downloadSvg = () => {
+    if (!this.svgEl) return;
+    const source = new XMLSerializer().serializeToString(this.svgEl);
+    const blob = new Blob([source], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `isbn-${this.lastCode13 || 'barcode'}.svg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  downloadPng = () => {
+    if (!this.svgEl) return;
+    const source = new XMLSerializer().serializeToString(this.svgEl);
+    const svgBlob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    const w = this.lastSvgWidth || 400;
+    const h = this.lastSvgHeight || 140;
+    img.onload = () => {
+      const scale = 4;
+      const canvas = document.createElement('canvas');
+      canvas.width = w * scale;
+      canvas.height = h * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((blob) => {
+        const pngUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = pngUrl;
+        a.download = `isbn-${this.lastCode13 || 'barcode'}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(pngUrl);
+      }, 'image/png');
+    };
+    img.src = url;
+  };
+
+  renderVals() {
+    const { input } = this.state;
+    const cleaned = input.replace(/[^0-9Xx]/g, '');
+
+    const base = {
+      inputValue: input,
+      handleInput: this.handleInput,
+      bars: [],
+      svgWidth: 400,
+      svgHeight: 140,
+      viewBox: '0 0 400 140',
+      firstDigitText: '',
+      firstDigitX: 0,
+      textY: 0,
+      leftGroupText: '',
+      leftGroupX: 0,
+      rightGroupText: '',
+      rightGroupX: 0,
+      code13: '',
+      svgRef: this.setSvgRef,
+      firstDigitTextRef: this.setFirstDigitRef,
+      leftGroupTextRef: this.setLeftGroupRef,
+      rightGroupTextRef: this.setRightGroupRef,
+      downloadSvg: this.downloadSvg,
+      downloadPng: this.downloadPng,
+      registerTitle: this.registerSection('title'),
+      titleReveal: this.revealStyle('title'),
+      registerTool: this.registerSection('tool'),
+      toolReveal: this.revealStyle('tool', 60),
+      registerTipsHeading: this.registerSection('tipsHeading'),
+      tipsHeadingReveal: this.revealStyle('tipsHeading'),
+      registerTip1: this.registerSection('tip1'),
+      tip1Reveal: this.revealStyle('tip1', 60),
+      registerTip2: this.registerSection('tip2'),
+      tip2Reveal: this.revealStyle('tip2', 140),
+      registerTip3: this.registerSection('tip3'),
+      tip3Reveal: this.revealStyle('tip3', 220),
+      registerCta: this.registerSection('cta'),
+      ctaReveal: this.revealStyle('cta'),
+    };
+
+    if (!cleaned) {
+      this.lastCode13 = null;
+      this.lastFirstDigitText = '';
+      this.lastLeftGroupText = '';
+      this.lastRightGroupText = '';
+      return { ...base, stateEmpty: true, stateError: false, stateResult: false, errorMessage: '' };
+    }
+
+    const parsed = this.parseIsbn(input);
+    if (parsed.error) {
+      this.lastCode13 = null;
+      this.lastFirstDigitText = '';
+      this.lastLeftGroupText = '';
+      this.lastRightGroupText = '';
+      return { ...base, stateEmpty: false, stateError: true, stateResult: false, errorMessage: parsed.error };
+    }
+
+    const code13 = parsed.code13;
+    this.lastCode13 = code13;
+    const bits = this.encodeEan13(code13);
+
+    const UNIT = 3, BAR_H = 72, GUARD_EXTRA = 10, TOP_PAD = 16, SIDE_QUIET = 24, LEFT_PAD = 20, BOTTOM_H = 26;
+    const barsStartX = LEFT_PAD + SIDE_QUIET;
+    const bars = [];
+    for (let i = 0; i < bits.length; i++) {
+      if (bits[i] === '1') {
+        const isGuard = i < 3 || (i >= 45 && i < 50) || i >= 92;
+        bars.push({ x: barsStartX + i * UNIT, y: TOP_PAD, width: UNIT, height: BAR_H + (isGuard ? GUARD_EXTRA : 0), style: { opacity: 0, animation: `barFadeIn 0.35s ease-out ${bars.length * 4}ms forwards` } });
+      }
+    }
+    const svgWidth = LEFT_PAD + SIDE_QUIET * 2 + 95 * UNIT;
+    const svgHeight = TOP_PAD + BAR_H + GUARD_EXTRA + BOTTOM_H;
+    this.lastSvgWidth = svgWidth;
+    this.lastSvgHeight = svgHeight;
+    const textY = TOP_PAD + BAR_H + GUARD_EXTRA + 17;
+
+    this.lastFirstDigitText = code13[0];
+    this.lastLeftGroupText = code13.slice(1, 7);
+    this.lastRightGroupText = code13.slice(7, 13);
+
+    return {
+      ...base,
+      stateEmpty: false,
+      stateError: false,
+      stateResult: true,
+      errorMessage: '',
+      code13,
+      bars,
+      svgWidth,
+      svgHeight,
+      viewBox: `0 0 ${svgWidth} ${svgHeight}`,
+      firstDigitText: code13[0],
+      firstDigitX: barsStartX - 6,
+      textY,
+      leftGroupText: code13.slice(1, 7),
+      leftGroupX: barsStartX + 3 * UNIT + (42 * UNIT) / 2,
+      rightGroupText: code13.slice(7, 13),
+      rightGroupX: barsStartX + 50 * UNIT + (42 * UNIT) / 2,
+    };
+  }
+}
+</script>
+</body>
+</html>

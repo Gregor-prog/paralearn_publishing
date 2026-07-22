@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"></link>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap"></link>
+<style>
+  body { margin: 0; background: #F3EEE3; }
+</style>
+</helmet>
+<dc-import name="Header" current="services" hint-size="100%,76px"></dc-import>
+
+<div style="background:#F3EEE3">
+
+<section style="padding:64px 0 48px;box-sizing:border-box">
+  <div style="max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,64px);box-sizing:border-box">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px">
+      <span style="position:relative;display:inline-block;width:20px;height:20px;flex-shrink:0">
+        <span style="position:absolute;top:50%;left:50%;width:20px;height:3.5px;background:#4A3AEB;border-radius:2px;transform:translate(-50%,-50%) rotate(0deg)"></span>
+        <span style="position:absolute;top:50%;left:50%;width:20px;height:3.5px;background:#4A3AEB;border-radius:2px;transform:translate(-50%,-50%) rotate(60deg)"></span>
+        <span style="position:absolute;top:50%;left:50%;width:20px;height:3.5px;background:#4A3AEB;border-radius:2px;transform:translate(-50%,-50%) rotate(120deg)"></span>
+      </span>
+      <span style="font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#726C60">What we offer</span>
+    </div>
+    <h1 style="font-family:'Poppins',sans-serif;font-weight:800;font-size:clamp(32px,4.6vw,54px);line-height:1.12;letter-spacing:-0.01em;color:#1A1917;margin:0 0 24px;max-width:760px">Our Services</h1>
+    <p style="font-family:'Manrope',sans-serif;font-size:clamp(16px,1.6vw,19px);color:#726C60;max-width:640px;line-height:1.65;margin:0">Explore our personalized support, educational workshops, and marketing strategies designed to accelerate your success.</p>
+  </div>
+</section>
+
+<section style="padding:0 0 96px;box-sizing:border-box">
+  <div style="max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,64px);box-sizing:border-box">
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:24px">
+
+      <div style="flex:1 1 300px;max-width:360px;background:#FFFFFF;border:1.5px solid rgba(26,25,23,0.14);border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;font-size:20px;color:#1A1917;margin:0">Personalized Support</h3>
+          <span style="width:36px;height:36px;border-radius:50%;background:#DCF454;display:flex;align-items:center;justify-content:center;font-size:15px;color:#1A1917;flex-shrink:0">↗</span>
+        </div>
+        <p style="font-family:'Manrope',sans-serif;font-size:14.5px;line-height:1.6;color:#726C60;margin:0">One-on-one coaching to address your unique publishing needs.</p>
+        <div style="height:160px;border-radius:18px;overflow:hidden;margin-top:6px">
+          <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="svc-1" shape="rounded" radius="18" placeholder="Personalized Support" hint-size="100%,100%" style="width:100%;height:100%;display:block"></x-import>
+        </div>
+      </div>
+
+      <div style="flex:1 1 300px;max-width:360px;background:#FFFFFF;border:1.5px solid rgba(26,25,23,0.14);border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;font-size:20px;color:#1A1917;margin:0">Educational Workshops</h3>
+          <span style="width:36px;height:36px;border-radius:50%;background:#DCF454;display:flex;align-items:center;justify-content:center;font-size:15px;color:#1A1917;flex-shrink:0">↗</span>
+        </div>
+        <p style="font-family:'Manrope',sans-serif;font-size:14.5px;line-height:1.6;color:#726C60;margin:0">Quarterly training programs covering manuscript prep, editing, and marketing.</p>
+        <div style="height:160px;border-radius:18px;overflow:hidden;margin-top:6px">
+          <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="svc-2" shape="rounded" radius="18" placeholder="Educational Workshops" hint-size="100%,100%" style="width:100%;height:100%;display:block"></x-import>
+        </div>
+      </div>
+
+      <div style="flex:1 1 300px;max-width:360px;background:#4A3AEB;border:1.5px solid #4A3AEB;border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;font-size:20px;color:#F3EEE3;margin:0">AI Integration</h3>
+          <span style="width:36px;height:36px;border-radius:50%;background:#F3EEE3;display:flex;align-items:center;justify-content:center;font-size:15px;color:#4A3AEB;flex-shrink:0">↗</span>
+        </div>
+        <p style="font-family:'Manrope',sans-serif;font-size:14.5px;line-height:1.6;color:rgba(243,238,227,0.85);margin:0">Leverage technology to speed up workflows — without AI writing your manuscript.</p>
+        <div style="height:160px;border-radius:18px;overflow:hidden;margin-top:6px">
+          <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="svc-3" shape="rounded" radius="18" placeholder="AI Integration" hint-size="100%,100%" style="width:100%;height:100%;display:block"></x-import>
+        </div>
+      </div>
+
+      <div style="flex:1 1 300px;max-width:360px;background:#FFFFFF;border:1.5px solid rgba(26,25,23,0.14);border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;font-size:20px;color:#1A1917;margin:0">Writing Communities</h3>
+          <span style="width:36px;height:36px;border-radius:50%;background:#DCF454;display:flex;align-items:center;justify-content:center;font-size:15px;color:#1A1917;flex-shrink:0">↗</span>
+        </div>
+        <p style="font-family:'Manrope',sans-serif;font-size:14.5px;line-height:1.6;color:#726C60;margin:0">Join peer groups and mastermind sessions to stay motivated.</p>
+        <div style="height:160px;border-radius:18px;overflow:hidden;margin-top:6px">
+          <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="svc-4" shape="rounded" radius="18" placeholder="Writing Communities" hint-size="100%,100%" style="width:100%;height:100%;display:block"></x-import>
+        </div>
+      </div>
+
+      <div style="flex:1 1 300px;max-width:360px;background:#FFFFFF;border:1.5px solid rgba(26,25,23,0.14);border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;font-size:20px;color:#1A1917;margin:0">Marketing &amp; Advertising</h3>
+          <span style="width:36px;height:36px;border-radius:50%;background:#DCF454;display:flex;align-items:center;justify-content:center;font-size:15px;color:#1A1917;flex-shrink:0">↗</span>
+        </div>
+        <p style="font-family:'Manrope',sans-serif;font-size:14.5px;line-height:1.6;color:#726C60;margin:0">Custom promotion plans to help your book reach its audience.</p>
+        <div style="height:160px;border-radius:18px;overflow:hidden;margin-top:6px">
+          <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="svc-5" shape="rounded" radius="18" placeholder="Marketing &amp; Advertising" hint-size="100%,100%" style="width:100%;height:100%;display:block"></x-import>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section style="padding:0 0 96px;box-sizing:border-box">
+  <div style="max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,64px);box-sizing:border-box">
+    <div style="background:#1A1917;border-radius:40px;padding:clamp(32px,5vw,56px);display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between;box-sizing:border-box">
+      <h2 style="font-family:'Poppins',sans-serif;font-weight:800;font-size:clamp(22px,2.6vw,30px);color:#F3EEE3;margin:0;flex:1 1 320px">Not sure which service fits? Let's talk.</h2>
+      <a href="Contact.dc.html" style="flex-shrink:0;display:inline-flex;align-items:center;gap:10px;padding:16px 28px;border-radius:100px;background:#F3EEE3;color:#1A1917;text-decoration:none;font-weight:700;font-size:15px;font-family:'Manrope',sans-serif" style-hover="background:#DCF454">
+        Get in touch
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#4A3AEB;color:#F3EEE3;font-size:13px">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<dc-import name="Footer" hint-size="100%,380px"></dc-import>
+</x-dc>
+</body>
+</html>

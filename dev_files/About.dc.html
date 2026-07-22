@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"></link>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap"></link>
+<style>
+  body { margin: 0; background: #F3EEE3; }
+</style>
+</helmet>
+<dc-import name="Header" current="about" hint-size="100%,76px"></dc-import>
+
+<div style="background:#F3EEE3">
+
+<section style="padding:64px 0 56px;box-sizing:border-box">
+  <div style="max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,64px);box-sizing:border-box">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px">
+      <span style="position:relative;display:inline-block;width:20px;height:20px;flex-shrink:0">
+        <span style="position:absolute;top:50%;left:50%;width:20px;height:3.5px;background:#4A3AEB;border-radius:2px;transform:translate(-50%,-50%) rotate(0deg)"></span>
+        <span style="position:absolute;top:50%;left:50%;width:20px;height:3.5px;background:#4A3AEB;border-radius:2px;transform:translate(-50%,-50%) rotate(60deg)"></span>
+        <span style="position:absolute;top:50%;left:50%;width:20px;height:3.5px;background:#4A3AEB;border-radius:2px;transform:translate(-50%,-50%) rotate(120deg)"></span>
+      </span>
+      <span style="font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#726C60">About Us</span>
+    </div>
+    <h1 style="font-family:'Poppins',sans-serif;font-weight:800;font-size:clamp(32px,4.6vw,54px);line-height:1.12;letter-spacing:-0.01em;color:#1A1917;margin:0 0 24px;max-width:820px">Our mission &amp; vision</h1>
+    <p style="font-family:'Manrope',sans-serif;font-size:clamp(16px,1.6vw,19px);color:#726C60;max-width:660px;line-height:1.65;margin:0">Re‑inventing traditional publishing by empowering authors through AI technology and one‑on‑one support.</p>
+  </div>
+</section>
+
+<section style="padding:0 0 40px;box-sizing:border-box">
+  <div style="max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,64px);display:flex;gap:56px;flex-wrap:wrap;align-items:center;box-sizing:border-box">
+    <div style="flex:1 1 380px;min-width:280px;height:360px;border-radius:32px;overflow:hidden">
+      <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="about-hero" shape="rounded" radius="32" placeholder="Photo of an author working with the team" hint-size="100%,100%" style="width:100%;height:100%;display:block"></x-import>
+    </div>
+    <div style="flex:1 1 380px;min-width:280px;display:flex;flex-direction:column;gap:16px">
+      <span style="font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#4A3AEB">Our story</span>
+      <h2 style="font-family:'Poppins',sans-serif;font-weight:800;font-size:clamp(24px,3vw,32px);color:#1A1917;margin:0;line-height:1.2">Bringing the writer in you to life</h2>
+      <p style="font-family:'Manrope',sans-serif;font-size:15.5px;line-height:1.7;color:#726C60;margin:0">Parakletus Publishing exists so that finishing a manuscript is the beginning of your journey, not the end of it. We pair one‑on‑one editorial support with AI‑assisted tools to help authors across Nigeria and beyond move from a first draft to a published, marketed book.</p>
+      <p style="font-family:'Manrope',sans-serif;font-size:15.5px;line-height:1.7;color:#726C60;margin:0">We design, print, and market every form of literary work — fiction, non‑fiction, research papers, and statements of purpose — always in your name and your voice.</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding:56px 0 32px;box-sizing:border-box">
+  <div style="max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,64px);box-sizing:border-box">
+    <h2 style="font-family:'Poppins',sans-serif;font-weight:800;font-size:clamp(24px,3vw,34px);color:#1A1917;margin:0 0 8px">The people behind Parakletus</h2>
+    <p style="font-family:'Manrope',sans-serif;font-size:15px;color:#726C60;margin:0 0 36px;max-width:560px">A small team of writers, editors, and builders working directly with every author we take on.</p>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:22px">
+      <sc-for list="{{ team }}" as="item" hint-placeholder-count="5">
+        <div style="flex:1 1 200px;max-width:230px;background:#FFFFFF;border:1.5px solid rgba(26,25,23,0.12);border-radius:26px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;box-sizing:border-box">
+          <div style="width:80px;height:80px;margin-bottom:8px">
+            <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="{{ item.avatarId }}" shape="circle" placeholder="{{ item.name }}" hint-size="80px,80px" style="width:100%;height:100%;display:block"></x-import>
+          </div>
+          <span style="font-family:'Poppins',sans-serif;font-weight:700;font-size:15.5px;color:#1A1917">{{ item.name }}</span>
+          <span style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:700;color:#4A3AEB;text-transform:uppercase;letter-spacing:0.04em">{{ item.role }}</span>
+          <p style="font-family:'Manrope',sans-serif;font-size:13px;color:#726C60;line-height:1.5;margin:6px 0 0">{{ item.bio }}</p>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section style="padding:56px 0 32px;box-sizing:border-box">
+  <div style="max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,64px);box-sizing:border-box">
+    <div style="display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-end;margin-bottom:36px">
+      <div>
+        <h2 style="font-family:'Poppins',sans-serif;font-weight:800;font-size:clamp(24px,3vw,34px);color:#1A1917;margin:0 0 8px">How we work</h2>
+        <p style="font-family:'Manrope',sans-serif;font-size:15px;color:#726C60;margin:0;max-width:520px">Learn how we streamline every step — from project planning to distribution — in just 3–6 months.</p>
+      </div>
+      <span style="flex-shrink:0;display:inline-flex;align-items:center;padding:10px 20px;border-radius:100px;background:#DCF454;color:#1A1917;font-family:'Manrope',sans-serif;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:0.03em">3–6 months, start to finish</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:20px">
+      <sc-for list="{{ steps }}" as="item" hint-placeholder-count="5">
+        <div style="flex:1 1 190px;max-width:220px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;background:#FFFFFF;border:1.5px solid rgba(26,25,23,0.12);border-radius:24px;padding:24px;box-sizing:border-box">
+          <span style="width:34px;height:34px;border-radius:50%;background:#1A1917;color:#F3EEE3;display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-weight:800;font-size:13px;flex-shrink:0">{{ item.num }}</span>
+          <span style="font-family:'Poppins',sans-serif;font-weight:700;font-size:16px;color:#1A1917">{{ item.title }}</span>
+          <p style="font-family:'Manrope',sans-serif;font-size:13px;color:#726C60;line-height:1.5;margin:0">{{ item.desc }}</p>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section style="padding:40px 0 96px;box-sizing:border-box">
+  <div style="max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,64px);box-sizing:border-box">
+    <div style="background:#1A1917;border-radius:40px;padding:clamp(32px,5vw,56px);display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between;box-sizing:border-box">
+      <h2 style="font-family:'Poppins',sans-serif;font-weight:800;font-size:clamp(22px,2.6vw,30px);color:#F3EEE3;margin:0;flex:1 1 320px">Ready to start your book?</h2>
+      <a href="Contact.dc.html" style="flex-shrink:0;display:inline-flex;align-items:center;gap:10px;padding:16px 28px;border-radius:100px;background:#F3EEE3;color:#1A1917;text-decoration:none;font-weight:700;font-size:15px;font-family:'Manrope',sans-serif" style-hover="background:#DCF454">
+        Talk to us
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#4A3AEB;color:#F3EEE3;font-size:13px">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<dc-import name="Footer" hint-size="100%,380px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      team: [
+        { avatarId: 'avatar-evander', name: 'Evander Ikechukwu', role: 'Director', bio: "Leads Parakletus's vision for accessible, author-first publishing across Africa." },
+        { avatarId: 'avatar-faith', name: 'Faith Olowodunoye', role: 'Media Manager', bio: 'Shapes how Parakletus shows up online and builds community with authors.' },
+        { avatarId: 'avatar-favour', name: 'Akinwamide Favour', role: 'Writer', bio: 'Crafts manuscripts and editorial guidance across fiction and non-fiction.' },
+        { avatarId: 'avatar-taiwo', name: 'Taiwo Ade-Onojobi', role: 'Designer', bio: "Designs covers and layouts that give every book a distinct identity." },
+        { avatarId: 'avatar-edwin', name: 'Edwin Omorowa', role: 'Writer', bio: 'Supports authors from first draft to final manuscript.' },
+      ],
+      steps: [
+        { num: '1', title: 'Plan', desc: 'Consult on your goals, audience, and manuscript scope.' },
+        { num: '2', title: 'Write & Edit', desc: 'Develop and refine your manuscript with our editorial team.' },
+        { num: '3', title: 'Design', desc: "Cover, layout, and typesetting that fit your book's voice." },
+        { num: '4', title: 'Print & Publish', desc: 'Produce physical and digital editions, ready for readers.' },
+        { num: '5', title: 'Market & Distribute', desc: 'Promote your book and get it in front of the right audience.' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
