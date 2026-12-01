@@ -148,7 +148,7 @@ export default function Contact() {
               </div>
               <div>
                 <dt>Studio</dt>
-                <dd>Lagos, Nigeria</dd>
+                <dd>Port Harcourt, Nigeria</dd>
               </div>
               <div>
                 <dt>Reply time</dt>

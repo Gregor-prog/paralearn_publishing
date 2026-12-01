@@ -32,7 +32,7 @@ export default function Navbar() {
           <img src={logo} alt="" width="40" height="40" />
           <span className="brand__name">
             Parakletus
-            <small>Publishing · Lagos</small>
+            <small>Publishing · Port Harcourt</small>
           </span>
         </Link>
 

@@ -25,7 +25,7 @@ export default function About() {
       seo={{
         title: "About | Parakletus Publishing",
         description:
-          "Parakletus Publishing is a small Lagos press re-inventing traditional publishing with one-on-one support and AI-assisted tools, from first draft to a book on the shelf.",
+          "Parakletus Publishing is a small Port Harcourt press re-inventing traditional publishing with one-on-one support and AI-assisted tools, from first draft to a book on the shelf.",
         path: "/about",
       }}
     >
