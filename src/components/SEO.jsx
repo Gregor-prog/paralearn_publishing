@@ -2,9 +2,9 @@
 const SITE = "https://parakletuspublishing.com.ng";
 
 function SEO({
-  title = "Parakletus Publishing | Book publishing in Lagos, Nigeria",
-  description = "Editing, cover design, ISBN, printing and marketing for first-time authors, academics and storytellers. A Lagos publishing house that takes books from manuscript to market in 3 to 6 months.",
-  keywords = "publishing, book editing, cover design, ISBN Nigeria, African authors, Parakletus, Nigeria writers, manuscript editing, self publishing Lagos",
+  title = "Parakletus Publishing | Book publishing in Port Harcourt, Nigeria",
+  description = "Editing, cover design, ISBN, printing and marketing for first-time authors, academics and storytellers. A Port Harcourt publishing house that takes books from manuscript to market in 3 to 6 months.",
+  keywords = "publishing, book editing, cover design, ISBN Nigeria, African authors, Parakletus, Nigeria writers, manuscript editing, self publishing Port Harcourt, Rivers State",
   path = "/",
   image = "/favicon.jpg",
 }) {

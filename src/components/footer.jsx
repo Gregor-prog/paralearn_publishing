@@ -51,7 +51,7 @@ export default function Footer() {
           <div>
             <p>
               <strong style={{ color: "var(--cloth-text)" }}>Colophon.</strong> This site is set in Literata, a typeface
-              drawn for long-form reading, with Manrope for everything else. Made in Lagos, Nigeria.
+              drawn for long-form reading, with Manrope for everything else. Made in Port Harcourt, Nigeria.
             </p>
             <p>© {new Date().getFullYear()} Parakletus Publishing. All rights reserved.</p>
           </div>

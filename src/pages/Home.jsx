@@ -41,7 +41,7 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero__grid">
           <div>
-            <p className="kicker rise">A publishing house in Lagos</p>
+            <p className="kicker rise">A publishing house in Port Harcourt</p>
             <ProofHeadline />
             <p className="lede rise" style={{ "--delay": "240ms" }}>
               Editing, cover design, ISBN, printing and marketing for first-time authors, academics and storytellers.
