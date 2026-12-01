@@ -24,7 +24,7 @@ export const SERVICES = [
     name: "Editing & proofreading",
     summary: "Structure first, sentences second. We fix pacing, argument and flow before polishing every line, then proofread the final pages.",
     includes: ["Developmental and structural edit", "Line and copy edit", "Final proofread of typeset pages"],
-    tone: "violet", h: 100, w: 74,
+    tone: "brand", h: 100, w: 74,
   },
   {
     slug: "cover-design",
@@ -64,7 +64,7 @@ export const SERVICES = [
     name: "Marketing & distribution",
     summary: "A launch plan that starts before your book is out, and channels that put it in front of the readers it was written for.",
     includes: ["Launch plan and campaign", "Online and bookstore distribution", "Press, events and social media"],
-    tone: "vivid", h: 90, w: 72,
+    tone: "bright", h: 90, w: 72,
   },
   {
     slug: "workshops",
@@ -72,7 +72,7 @@ export const SERVICES = [
     name: "Workshops & writing communities",
     summary: "Quarterly training on manuscript prep, editing and marketing, plus peer groups and mastermind sessions that keep you writing.",
     includes: ["Quarterly workshops", "Peer writing groups", "Mastermind sessions"],
-    tone: "lavender", h: 82, w: 60,
+    tone: "muted", h: 82, w: 60,
   },
   {
     slug: "ai-tools",
