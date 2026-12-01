@@ -11,10 +11,10 @@
 const WELCOME_HTML = `<!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8"><title>Welcome to Parakletus Publishing</title></head>
-<body style="margin:0;padding:0;background:#f7f5fb;font-family:Georgia,'Times New Roman',serif;color:#1d1726;">
-  <div style="max-width:600px;margin:40px auto;background:#fdfcff;border:1px solid #e6e0ee;border-radius:6px;overflow:hidden;">
-    <div style="background:#2a0d5c;color:#f5f1fb;padding:28px 32px;">
-      <p style="margin:0;font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#ad8ed6;">Notes from the press</p>
+<body style="margin:0;padding:0;background:#f7efe5;font-family:Georgia,'Times New Roman',serif;color:#20120c;">
+  <div style="max-width:600px;margin:40px auto;background:#fdf9f4;border:1px solid #e2d9d0;border-radius:6px;overflow:hidden;">
+    <div style="background:#3c1304;color:#fbf2e6;padding:28px 32px;">
+      <p style="margin:0;font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#e5a878;">Notes from the press</p>
       <h1 style="margin:10px 0 0;font-size:26px;font-weight:600;line-height:1.2;">Your journey as a writer just got better.</h1>
     </div>
     <div style="padding:28px 32px;font-size:16px;line-height:1.65;">
@@ -29,7 +29,7 @@ const WELCOME_HTML = `<!DOCTYPE html>
       <p>Whether you're brainstorming a first draft or preparing to launch, you're in the right place. If you ever have a question, just reply to this email.</p>
       <p style="margin-bottom:0;">Warm regards,<br><strong>The Parakletus Publishing team</strong></p>
     </div>
-    <div style="padding:18px 32px;border-top:1px solid #e6e0ee;font-family:Arial,sans-serif;font-size:12px;color:#6e6880;">
+    <div style="padding:18px 32px;border-top:1px solid #e2d9d0;font-family:Arial,sans-serif;font-size:12px;color:#71625c;">
       You're receiving this because you subscribed at parakletuspublishing.com.ng.
     </div>
   </div>

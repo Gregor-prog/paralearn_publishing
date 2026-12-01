@@ -7,10 +7,10 @@ import { SERVICES } from "../data/content";
 
 const SWATCH = {
   cloth: "var(--cloth)",
-  violet: "var(--violet)",
-  vivid: "var(--violet-vivid)",
-  lavender: "var(--lavender)",
-  tint: "var(--violet-tint)",
+  brand: "var(--brand)",
+  bright: "var(--brand-bright)",
+  muted: "var(--brand-muted)",
+  tint: "var(--brand-tint)",
   ink: "var(--ink)",
   paper: "var(--paper)",
   proof: "var(--proof)",

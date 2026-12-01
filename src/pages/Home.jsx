@@ -60,8 +60,8 @@ export default function Home() {
           <figure className="hero__plate rise" style={{ "--delay": "200ms" }}>
             <img
               className="hero__plate-img"
-              src={images.bookAiPr}
-              alt="Two copies of AI-Powered PR, a recent Parakletus title, on a violet backdrop"
+              src={images.bookDisaster}
+              alt="Social Work with Disaster Victims, a recent Parakletus title, on a kitchen counter with oranges"
               fetchPriority="high"
             />
             <div className="hero__stamp" aria-hidden="true">
@@ -72,7 +72,7 @@ export default function Home() {
             </div>
             <figcaption>
               <span>
-                <strong>AI-Powered PR</strong> · Recent title
+                <strong>Social Work with Disaster Victims</strong>
               </span>
               <span>Manuscript to print</span>
             </figcaption>
