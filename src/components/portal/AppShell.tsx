@@ -1,0 +1,128 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import logo from "@/assets/logo_1.jpg";
+import { MockBanner } from "@/components/ui/MockBanner";
+import { Loading } from "@/components/ui/bits";
+import { Arrow } from "@/components/ui/Arrow";
+import { isStaff } from "@/lib/status";
+import { SessionProvider, useSession } from "./Session";
+
+type Area = "client" | "staff";
+
+const TABS: Record<Area, { href: string; label: string; exact?: boolean }[]> = {
+  client: [
+    { href: "/portal", label: "Dashboard", exact: true },
+    { href: "/portal/requests", label: "Requests" },
+    { href: "/portal/invoices", label: "Invoices" },
+    { href: "/portal/journals", label: "Journals" },
+    { href: "/portal/profile", label: "Profile" },
+  ],
+  staff: [
+    { href: "/staff", label: "Overview", exact: true },
+    { href: "/staff/requests", label: "Requests" },
+    { href: "/staff/clients", label: "Clients" },
+  ],
+};
+
+function Header({ area }: { area: Area }) {
+  const pathname = usePathname() ?? "";
+  const { user, signOut } = useSession();
+  const staff = isStaff(user);
+  return (
+    <header className={`app-head ${area === "staff" ? "app-head--cloth" : ""}`}>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <div className="wrap">
+        <div className="app-head__bar">
+          <span className="app-head__area">
+            <Link href="/" className="brand" aria-label="Parakletus Publishing website">
+              <Image src={logo} alt="" width={36} height={36} />
+              <span className="brand__name" style={{ fontSize: "1.25rem" }}>
+                Parakletus
+                <small>Publishing</small>
+              </span>
+            </Link>
+            <span className="app-head__label">{area === "staff" ? "Staff desk" : "Client portal"}</span>
+          </span>
+          <span className="app-head__user">
+            <span className="app-head__name" title={user.email}>
+              {user.firstName} {user.lastName}
+            </span>
+            {staff && area === "client" && (
+              <Link href="/staff" className="app-head__btn">
+                Staff desk
+              </Link>
+            )}
+            {area === "staff" && (
+              <Link href="/portal" className="app-head__btn">
+                Client view
+              </Link>
+            )}
+            <button type="button" className="app-head__btn" onClick={() => void signOut()}>
+              Sign out
+            </button>
+          </span>
+        </div>
+        <nav aria-label={area === "staff" ? "Staff desk" : "Client portal"}>
+          <ul className="app-tabs">
+            {TABS[area].map((t) => {
+              const active = t.exact ? pathname === t.href : pathname === t.href || pathname.startsWith(`${t.href}/`);
+              return (
+                <li key={t.href}>
+                  <Link href={t.href} aria-current={active ? "page" : undefined}>
+                    {t.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function StaffGate({ children }: { children: React.ReactNode }) {
+  const { user } = useSession();
+  if (isStaff(user)) return <>{children}</>;
+  return (
+    <div className="wrap">
+      <div className="empty">
+        <p>The staff desk is only for Parakletus team members. Your account is a client account.</p>
+        <Link href="/portal" className="btn btn--primary">
+          Go to your portal <Arrow />
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export default function AppShell({ area, children }: { area: Area; children: React.ReactNode }) {
+  return (
+    <div className="app">
+      <MockBanner />
+      <SessionProvider
+        fallback={
+          <div className="wrap" style={{ paddingTop: 48 }}>
+            <Loading lines={6} label="Loading your account" />
+          </div>
+        }
+      >
+        <Header area={area} />
+        <main id="main" className="app-main">
+          {area === "staff" ? <StaffGate>{children}</StaffGate> : children}
+        </main>
+        <footer className="app-foot">
+          <div className="wrap" style={{ display: "flex", flexWrap: "wrap", gap: "6px 20px", justifyContent: "space-between" }}>
+            <span>Parakletus Publishing · Port Harcourt · Times shown in West Africa Time (WAT)</span>
+            <span>
+              <Link href="/policies/privacy">Privacy</Link> · <Link href="/policies/terms">Terms</Link> · <Link href="/contact">Help</Link>
+            </span>
+          </div>
+        </footer>
+      </SessionProvider>
+    </div>
+  );
+}
