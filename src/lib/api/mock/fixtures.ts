@@ -3,6 +3,7 @@
  * Dates are relative to the moment the demo database is first created in this browser.
  */
 import { CATALOGUE } from "@/data/catalogue";
+import { DEMO_CLIENT_EMAIL, DEMO_PASSWORD, DEMO_STAFF_EMAIL } from "./demo";
 import type {
   Agreement,
   Attachment,
@@ -16,6 +17,8 @@ import type {
   StatusHistoryEntry,
   User,
 } from "../types";
+
+export { DEMO_CLIENT_EMAIL, DEMO_PASSWORD, DEMO_STAFF_EMAIL };
 
 export interface MockDb {
   version: number;
@@ -32,9 +35,6 @@ export interface MockDb {
 
 export const MOCK_DB_VERSION = 3;
 
-export const DEMO_PASSWORD = "parakletus-demo";
-export const DEMO_CLIENT_EMAIL = "client@demo.parakletus.test";
-export const DEMO_STAFF_EMAIL = "staff@demo.parakletus.test";
 
 const DAY = 86_400_000;
 const at = (days: number, hours = 10) => {
