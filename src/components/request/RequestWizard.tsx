@@ -186,7 +186,9 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
       { id: "project", title: "Your project" },
     ];
     for (const s of schema?.steps ?? []) list.push({ id: `schema:${s.id}`, title: s.title, description: s.description });
-    list.push({ id: "documents", title: "Documents" }, { id: "declarations", title: "Declarations" }, { id: "review", title: "Review & submit" });
+    // Declarations come before documents: the privacy notice and terms are accepted before anything is uploaded
+    // (workflow step 3), and the server only creates a request, even a draft, once they are accepted.
+    list.push({ id: "declarations", title: "Declarations" }, { id: "documents", title: "Documents" }, { id: "review", title: "Review & submit" });
     return list;
   }, [schema]);
 
@@ -269,6 +271,8 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
     window.location.assign(loginUrl("/request?resume=1"));
   };
 
+  const allDeclared = (s: WizardState) => DECLARATIONS.every((d) => s.declarations[d.key]);
+
   const ensureDraft = async (s: WizardState): Promise<string> => {
     const payload = {
       title: s.title.trim() || service?.name || "Untitled request",
@@ -279,7 +283,10 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
       await api.requests.update(s.draftId, { ...payload, deadline: payload.deadline ?? null });
       return s.draftId;
     }
-    // Drafts are created before the declarations step; the server only enforces them on submit.
+    if (!allDeclared(s)) {
+      goTo(steps.findIndex((x) => x.id === "declarations"));
+      throw new Error("Please accept the declarations first. They're needed before we can store your request or files.");
+    }
     const created = await api.requests.create({
       serviceSlug: s.serviceSlug,
       ...payload,
@@ -295,6 +302,10 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
     if (!state) return;
     if (!user) {
       setNote({ kind: "info", text: "Saved in this browser tab. Sign in to keep the draft in your account and come back to it anywhere." });
+      return;
+    }
+    if (!state.draftId && !allDeclared(state)) {
+      setNote({ kind: "info", text: "Saved in this browser tab. Accept the declarations to save the draft to your account." });
       return;
     }
     setBusy("save");

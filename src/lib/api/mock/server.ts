@@ -294,8 +294,9 @@ route("POST", "/requests", ({ body: b }) => {
   if (!service) throw new HttpError(400, "Choose a service.", "VALIDATION_FAILED");
   if (!input.title?.trim()) throw new HttpError(400, "Give your request a title.", "VALIDATION_FAILED");
   const decl = input.declarations ?? {};
-  if (input.submit && !(decl.privacy && decl.terms && decl.authority && decl.integrity)) {
-    throw new HttpError(400, "All four declarations are required to submit.", "DECLARATIONS_REQUIRED");
+  // Same as the backend: every request, drafts included, needs all four declarations
+  if (!(decl.privacy && decl.terms && decl.authority && decl.integrity)) {
+    throw new HttpError(400, "All four declarations must be accepted.", "VALIDATION_ERROR");
   }
   const ref = nextRef("request");
   const r: RequestDetail = {
