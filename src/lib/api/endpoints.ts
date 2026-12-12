@@ -1,0 +1,133 @@
+import { apiFetch } from "./client";
+import type {
+  AdminOverview,
+  Agreement,
+  AgreementWithContent,
+  Attachment,
+  CreateRequestInput,
+  DoiQuote,
+  Invoice,
+  InvoiceWithRequest,
+  Journal,
+  JournalInput,
+  Message,
+  Paged,
+  PaymentPlanItem,
+  PaymentVerification,
+  Policy,
+  PolicySummary,
+  Quotation,
+  QuotationItem,
+  RegisterInput,
+  RequestDetail,
+  RequestStatus,
+  RequestSummary,
+  Service,
+  ServiceWithForm,
+  User,
+} from "./types";
+
+/** Every call in the contract, typed. Paths are relative to /api/v1. */
+export const api = {
+  auth: {
+    register: (input: RegisterInput) => apiFetch<{ user: User }>("/auth/register", { method: "POST", body: input, auth: "none" }),
+    verifyEmail: (token: string) => apiFetch<{ user: User }>("/auth/verify-email", { method: "POST", body: { token }, auth: "none" }),
+    resendVerification: (email: string) =>
+      apiFetch<void>("/auth/resend-verification", { method: "POST", body: { email }, auth: "none" }),
+    login: (email: string, password: string) =>
+      apiFetch<{ user: User }>("/auth/login", { method: "POST", body: { email, password }, auth: "none" }),
+    logout: () => apiFetch<void>("/auth/logout", { method: "POST", auth: "none" }),
+    forgotPassword: (email: string) => apiFetch<void>("/auth/forgot-password", { method: "POST", body: { email }, auth: "none" }),
+    resetPassword: (token: string, password: string) =>
+      apiFetch<void>("/auth/reset-password", { method: "POST", body: { token, password }, auth: "none" }),
+    /** "optional" so public pages can ask without being bounced to /login. */
+    me: (auth: "required" | "optional" = "required") => apiFetch<{ user: User }>("/auth/me", { auth }),
+  },
+
+  services: {
+    list: () => apiFetch<Service[]>("/services", { auth: "none" }),
+    get: (slug: string) => apiFetch<ServiceWithForm>(`/services/${encodeURIComponent(slug)}`, { auth: "none" }),
+  },
+
+  requests: {
+    list: (q: { status?: RequestStatus | ""; q?: string; page?: number; pageSize?: number } = {}) =>
+      apiFetch<Paged<RequestSummary>>("/requests", { query: q }),
+    get: (id: string) => apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}`),
+    create: (input: CreateRequestInput) => apiFetch<RequestDetail>("/requests", { method: "POST", body: input }),
+    update: (id: string, patch: { title?: string; answers?: Record<string, unknown>; deadline?: string | null }) =>
+      apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}`, { method: "PATCH", body: patch }),
+    submit: (id: string) => apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}/submit`, { method: "POST" }),
+    upload: (id: string, file: File, kind: Attachment["kind"] = "brief") => {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("kind", kind);
+      return apiFetch<Attachment>(`/requests/${encodeURIComponent(id)}/attachments`, { method: "POST", body: form });
+    },
+    message: (id: string, body: string) =>
+      apiFetch<Message>(`/requests/${encodeURIComponent(id)}/messages`, { method: "POST", body: { body } }),
+    // Staff only
+    setStatus: (id: string, status: RequestStatus, note?: string) =>
+      apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}/status`, { method: "POST", body: { status, note } }),
+    setMilestones: (id: string, milestones: { title: string; weight: number; dueDate?: string }[]) =>
+      apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}/milestones`, { method: "POST", body: { milestones } }),
+    createQuotation: (
+      id: string,
+      input: { items: QuotationItem[]; paymentPlan: PaymentPlanItem[]; validUntil: string; notes?: string },
+    ) => apiFetch<Quotation>(`/requests/${encodeURIComponent(id)}/quotations`, { method: "POST", body: input }),
+  },
+
+  milestones: {
+    setStatus: (id: string, status: "pending" | "in_progress" | "done") =>
+      apiFetch<unknown>(`/milestones/${encodeURIComponent(id)}`, { method: "PATCH", body: { status } }),
+  },
+
+  quotations: {
+    accept: (id: string) =>
+      apiFetch<{ quotation: Quotation; agreement: Agreement }>(`/quotations/${encodeURIComponent(id)}/accept`, { method: "POST" }),
+    reject: (id: string, reason: string) =>
+      apiFetch<Quotation>(`/quotations/${encodeURIComponent(id)}/reject`, { method: "POST", body: { reason } }),
+  },
+
+  agreements: {
+    get: (id: string) => apiFetch<AgreementWithContent>(`/agreements/${encodeURIComponent(id)}`),
+    sign: (id: string, fullName: string) =>
+      apiFetch<Agreement>(`/agreements/${encodeURIComponent(id)}/sign`, { method: "POST", body: { fullName, acceptTerms: true } }),
+  },
+
+  invoices: {
+    list: (q: { page?: number; pageSize?: number; status?: Invoice["status"] | "" } = {}) =>
+      apiFetch<Paged<InvoiceWithRequest>>("/invoices", { query: q }),
+    get: (id: string) => apiFetch<Invoice>(`/invoices/${encodeURIComponent(id)}`),
+    pay: (id: string) =>
+      apiFetch<{ authorizationUrl: string; reference: string }>(`/invoices/${encodeURIComponent(id)}/pay`, { method: "POST" }),
+  },
+
+  payments: {
+    verify: (reference: string) => apiFetch<PaymentVerification>("/payments/verify", { query: { reference } }),
+  },
+
+  policies: {
+    list: () => apiFetch<PolicySummary[]>("/policies", { auth: "none" }),
+    get: (key: string) => apiFetch<Policy>(`/policies/${encodeURIComponent(key)}`, { auth: "none" }),
+  },
+
+  admin: {
+    overview: () => apiFetch<AdminOverview>("/admin/overview"),
+    clients: (q: { q?: string; page?: number; pageSize?: number } = {}) => apiFetch<Paged<User>>("/admin/clients", { query: q }),
+  },
+
+  doi: {
+    quote: (count: number) => apiFetch<DoiQuote>("/doi/quote", { query: { count }, auth: "none" }),
+    order: () => apiFetch<unknown>("/doi/orders", { method: "POST" }),
+  },
+
+  journals: {
+    list: () => apiFetch<Journal[] | Paged<Journal>>("/journals"),
+    create: (input: JournalInput) => apiFetch<Journal>("/journals", { method: "POST", body: input }),
+  },
+};
+
+/** GET /journals isn't specified as paged or plain; accept either. */
+export function journalItems(res: Journal[] | Paged<Journal>): Journal[] {
+  return Array.isArray(res) ? res : res.items;
+}

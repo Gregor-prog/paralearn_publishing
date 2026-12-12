@@ -1,0 +1,135 @@
+# Parakletus Publishing platform — API contract v0 (shared by frontend and backend)
+
+Source of requirements: PRD v2.0 (10 Dec 2026) and the website workflow. This is the MVP slice
+(release 1 + 2): accounts, service catalogue, service requests, quotations, agreements, invoices,
+Paystack payments, project milestones, staff inbox. Journals/DOI are stubs only.
+
+## Conventions
+- Base path: `/api/v1`. The Next.js frontend proxies `/api/v1/*` to `BACKEND_URL` (rewrite), so
+  the browser is same-origin and cookies just work.
+- JSON in/out. Errors: `{ "statusCode": 400, "message": "Human readable", "code": "SOME_CODE" }`.
+- Money is always integer **kobo** with a currency field (`"NGN"`). ₦5,000 = `500000`.
+- Times are ISO-8601 UTC strings.
+- IDs are cuid strings. Human references:
+  client `PP-CL-000128`, request/project `PP-2026-000341`, invoice `PP-INV-2026-000341`,
+  agreement `PP-SLA-2026-000341`.
+- Lists: `?page=1&pageSize=20` → `{ "items": [...], "page": 1, "pageSize": 20, "total": 57 }`.
+
+## Auth (cookie sessions)
+- Login sets two httpOnly, Secure, SameSite=Lax cookies: `pp_access` (JWT, 15 min) and
+  `pp_refresh` (opaque, 30 days, rotated on use, stored hashed server-side).
+- `POST /auth/register` `{ firstName, lastName, email, password, phone?, country?, accountType: "individual" | "institution", organisationName? }` → `201 { user }` and sends a verification email. Password ≥ 10 chars.
+- `POST /auth/verify-email` `{ token }` → `{ user }`
+- `POST /auth/resend-verification` `{ email }` → `204` (always 204, no account enumeration)
+- `POST /auth/login` `{ email, password }` → `{ user }` + cookies. Unverified email → `403 EMAIL_NOT_VERIFIED`.
+- `POST /auth/refresh` → `204` + new cookies (frontend calls this once on a 401, then retries)
+- `POST /auth/logout` → `204`, clears cookies, revokes refresh token
+- `POST /auth/forgot-password` `{ email }` → `204` (always)
+- `POST /auth/reset-password` `{ token, password }` → `204`
+- `GET /auth/me` → `{ user }`
+
+```ts
+type Role = "client" | "institution_admin" | "consultant" | "cx_officer" | "operations_manager"
+  | "finance_officer" | "publishing_specialist" | "qa_reviewer" | "legal_officer"
+  | "executive" | "system_admin" | "auditor";
+interface User {
+  id: string; reference: string; email: string; firstName: string; lastName: string;
+  phone: string | null; country: string | null; emailVerified: boolean; roles: Role[];
+  organisation: { id: string; name: string; role: "admin" | "member" } | null;
+  createdAt: string;
+}
+```
+Staff = any role other than `client` / `institution_admin`. The frontend uses roles only to choose
+which screens to show; the backend enforces every permission itself.
+
+## Service catalogue (public)
+- `GET /services` → `Service[]`
+- `GET /services/:slug` → `Service & { formSchema: FormSchema }`
+
+```ts
+type Division = "research" | "data-analysis" | "publishing" | "doi-identifiers" | "journal-infrastructure" | "training";
+interface Service {
+  slug: string; name: string; division: Division; summary: string; deliverables: string[];
+  pricingModel: "fixed" | "quote" | "milestone"; basePriceKobo: number | null; currency: "NGN";
+  turnaround: string | null;       // e.g. "2 business days after complete metadata"
+}
+interface FormSchema { steps: { id: string; title: string; description?: string; fields: FormField[] }[] }
+interface FormField {
+  name: string; label: string; help?: string; required: boolean;
+  type: "text" | "textarea" | "email" | "tel" | "number" | "date" | "select" | "multiselect" | "checkbox" | "file";
+  options?: { value: string; label: string }[]; min?: number; max?: number;
+}
+```
+Every request form ends with the same declarations step (handled by the frontend, sent as
+`declarations`): privacy notice acknowledged, platform terms accepted, authority to share the
+documents, academic integrity policy accepted. Marketing opt-in is separate and optional.
+
+## Service requests
+```ts
+type RequestStatus = "draft" | "submitted" | "under_review" | "awaiting_clarification"
+  | "quotation_available" | "awaiting_agreement" | "awaiting_payment" | "confirmed"
+  | "in_progress" | "quality_review" | "awaiting_feedback" | "revision_in_progress"
+  | "completed" | "on_hold" | "cancelled" | "disputed";
+interface RequestSummary {
+  id: string; reference: string; title: string; service: { slug: string; name: string; division: Division };
+  status: RequestStatus; deadline: string | null; createdAt: string; updatedAt: string;
+  client: { id: string; name: string; email: string };   // present for staff views
+  progress: { completedMilestones: number; totalMilestones: number; percent: number } | null; // percent from milestone weights only
+}
+interface RequestDetail extends RequestSummary {
+  answers: Record<string, unknown>;
+  statusHistory: { status: RequestStatus; note: string | null; at: string; by: string }[];
+  attachments: Attachment[]; quotations: Quotation[]; agreement: Agreement | null;
+  invoices: Invoice[]; milestones: Milestone[]; messages: Message[];
+}
+interface Attachment { id: string; fileName: string; sizeBytes: number; contentType: string;
+  scanStatus: "pending" | "clean" | "infected" | "skipped"; uploadedBy: string; createdAt: string;
+  kind: "brief" | "deliverable" | "agreement" | "invoice" | "other"; }
+interface Message { id: string; body: string; author: { id: string; name: string; staff: boolean }; createdAt: string }
+interface Milestone { id: string; title: string; weight: number; dueDate: string | null; status: "pending" | "in_progress" | "done" }
+```
+- `POST /requests` `{ serviceSlug, title, answers, deadline?, declarations: { privacy: true, terms: true, authority: true, integrity: true }, marketingOptIn?: boolean, submit: boolean }` → `RequestDetail` (status `draft` or `submitted`)
+- `PATCH /requests/:id` (draft only) `{ title?, answers?, deadline? }` → `RequestDetail`
+- `POST /requests/:id/submit` → `RequestDetail`
+- `GET /requests?status=&q=` → paged `RequestSummary` (clients: own; staff: all they may see)
+- `GET /requests/:id` → `RequestDetail`
+- `POST /requests/:id/attachments` multipart `file` (+ `kind`) → `Attachment`. Max 25 MB; pdf, docx, doc, xlsx, xls, csv, sav, dta, txt, zip, png, jpg.
+- `GET /attachments/:id/download` → file stream (only when scanStatus is clean or skipped)
+- `POST /requests/:id/messages` `{ body }` → `Message`
+- Staff only: `POST /requests/:id/status` `{ status, note? }` → `RequestDetail` (server checks allowed transitions; cannot skip payment/agreement/QA gates)
+- Staff only: `POST /requests/:id/milestones` `{ milestones: { title, weight, dueDate? }[] }` (weights sum to 100) ; `PATCH /milestones/:id` `{ status }`
+
+## Quotations, agreements, invoices, payments
+```ts
+interface Quotation { id: string; version: number; status: "sent" | "accepted" | "rejected" | "expired" | "superseded";
+  items: { description: string; amountKobo: number }[]; totalKobo: number; currency: "NGN";
+  paymentPlan: { label: string; percent: number }[];   // e.g. 50/30/20; one item of 100 for full upfront
+  validUntil: string; notes: string | null; createdAt: string; }
+interface Agreement { id: string; reference: string; status: "pending_signature" | "signed" | "countersigned" | "void";
+  title: string; version: string; contentHash: string; signedAt: string | null; signedName: string | null; downloadUrl: string | null; }
+interface Invoice { id: string; reference: string; status: "draft" | "issued" | "paid" | "partially_paid" | "void" | "refunded";
+  label: string; amountKobo: number; paidKobo: number; currency: "NGN"; dueDate: string | null; issuedAt: string; }
+```
+- Staff: `POST /requests/:id/quotations` `{ items, paymentPlan, validUntil, notes? }` → `Quotation` (new version supersedes the previous open one; sets request to `quotation_available`)
+- Client: `POST /quotations/:id/accept` → `{ quotation, agreement }` (generates the project SLA; request → `awaiting_agreement`)
+- Client: `POST /quotations/:id/reject` `{ reason }` → `Quotation`
+- `GET /agreements/:id` → `Agreement & { content: string }` (the exact text being signed)
+- Client: `POST /agreements/:id/sign` `{ fullName, acceptTerms: true }` → `Agreement` (records user, time, IP, user agent, version, SHA-256 of content; creates the first instalment invoice; request → `awaiting_payment`)
+- `GET /invoices` (client: own; finance: all) → paged `Invoice & { request: { id, reference, title } }`
+- `GET /invoices/:id` → `Invoice`
+- Client: `POST /invoices/:id/pay` → `{ authorizationUrl, reference }` (server creates the Paystack transaction; frontend redirects)
+- `GET /payments/verify?reference=` → `{ status: "success" | "pending" | "failed", invoice: Invoice }` (the callback page shows this; it never trusts the redirect alone)
+- `POST /webhooks/paystack` (Paystack only; HMAC-SHA512 `x-paystack-signature` over the raw body; idempotent on reference; checks amount and currency)
+
+## Policies
+- `GET /policies` → `{ key: "terms" | "privacy" | "refund" | "integrity" | "ai-use" | "cookies"; title: string; version: string; publishedAt: string }[]`
+- `GET /policies/:key` → `{ key, title, version, publishedAt, content }` (markdown)
+
+## Staff overview
+- `GET /admin/overview` → `{ requestsByStatus: Record<RequestStatus, number>, awaitingReview: number, awaitingPayment: number, overdueMilestones: number, invoicedKobo: number, collectedKobo: number }`
+- `GET /admin/clients?q=` → paged `User` (staff with CRM access)
+
+## DOI (stub in this release; Crossref access is not settled)
+- `GET /doi/quote?count=12` → `{ count, unitKobo: 500000, totalKobo, currency: "NGN" }` (public)
+- `GET /journals` / `POST /journals` `{ title, issnPrint?, issnOnline?, publisher, url, contactEmail, frequency }` → journal with `status: "pending_verification" | "verified" | "rejected"`
+- `POST /doi/orders` → `501 NOT_IMPLEMENTED` for now

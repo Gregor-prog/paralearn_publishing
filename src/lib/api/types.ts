@@ -1,0 +1,319 @@
+/**
+ * Types for the Parakletus Publishing API, v0. Mirrors docs/api-contract.md exactly.
+ * Money is integer kobo; times are ISO-8601 UTC strings.
+ */
+
+export type Role =
+  | "client"
+  | "institution_admin"
+  | "consultant"
+  | "cx_officer"
+  | "operations_manager"
+  | "finance_officer"
+  | "publishing_specialist"
+  | "qa_reviewer"
+  | "legal_officer"
+  | "executive"
+  | "system_admin"
+  | "auditor";
+
+export interface User {
+  id: string;
+  reference: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string | null;
+  country: string | null;
+  emailVerified: boolean;
+  roles: Role[];
+  organisation: { id: string; name: string; role: "admin" | "member" } | null;
+  createdAt: string;
+}
+
+export interface ApiErrorBody {
+  statusCode: number;
+  message: string | string[];
+  code?: string;
+}
+
+export interface Paged<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+// ---------- Auth ----------
+
+export type AccountType = "individual" | "institution";
+
+export interface RegisterInput {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  phone?: string;
+  country?: string;
+  accountType: AccountType;
+  organisationName?: string;
+}
+
+// ---------- Catalogue ----------
+
+export type Division =
+  | "research"
+  | "data-analysis"
+  | "publishing"
+  | "doi-identifiers"
+  | "journal-infrastructure"
+  | "training";
+
+export interface Service {
+  slug: string;
+  name: string;
+  division: Division;
+  summary: string;
+  deliverables: string[];
+  pricingModel: "fixed" | "quote" | "milestone";
+  basePriceKobo: number | null;
+  currency: "NGN";
+  turnaround: string | null;
+}
+
+export type FormFieldType =
+  | "text"
+  | "textarea"
+  | "email"
+  | "tel"
+  | "number"
+  | "date"
+  | "select"
+  | "multiselect"
+  | "checkbox"
+  | "file";
+
+export interface FormField {
+  name: string;
+  label: string;
+  help?: string;
+  required: boolean;
+  type: FormFieldType;
+  options?: { value: string; label: string }[];
+  min?: number;
+  max?: number;
+}
+
+export interface FormSchema {
+  steps: { id: string; title: string; description?: string; fields: FormField[] }[];
+}
+
+export type ServiceWithForm = Service & { formSchema: FormSchema };
+
+// ---------- Requests ----------
+
+export type RequestStatus =
+  | "draft"
+  | "submitted"
+  | "under_review"
+  | "awaiting_clarification"
+  | "quotation_available"
+  | "awaiting_agreement"
+  | "awaiting_payment"
+  | "confirmed"
+  | "in_progress"
+  | "quality_review"
+  | "awaiting_feedback"
+  | "revision_in_progress"
+  | "completed"
+  | "on_hold"
+  | "cancelled"
+  | "disputed";
+
+export interface RequestSummary {
+  id: string;
+  reference: string;
+  title: string;
+  service: { slug: string; name: string; division: Division };
+  status: RequestStatus;
+  deadline: string | null;
+  createdAt: string;
+  updatedAt: string;
+  client: { id: string; name: string; email: string };
+  progress: { completedMilestones: number; totalMilestones: number; percent: number } | null;
+}
+
+export interface Attachment {
+  id: string;
+  fileName: string;
+  sizeBytes: number;
+  contentType: string;
+  scanStatus: "pending" | "clean" | "infected" | "skipped";
+  uploadedBy: string;
+  createdAt: string;
+  kind: "brief" | "deliverable" | "agreement" | "invoice" | "other";
+}
+
+export interface Message {
+  id: string;
+  body: string;
+  author: { id: string; name: string; staff: boolean };
+  createdAt: string;
+}
+
+export interface Milestone {
+  id: string;
+  title: string;
+  weight: number;
+  dueDate: string | null;
+  status: "pending" | "in_progress" | "done";
+}
+
+export interface StatusHistoryEntry {
+  status: RequestStatus;
+  note: string | null;
+  at: string;
+  by: string;
+}
+
+export interface RequestDetail extends RequestSummary {
+  answers: Record<string, unknown>;
+  statusHistory: StatusHistoryEntry[];
+  attachments: Attachment[];
+  quotations: Quotation[];
+  agreement: Agreement | null;
+  invoices: Invoice[];
+  milestones: Milestone[];
+  messages: Message[];
+}
+
+export interface Declarations {
+  privacy: true;
+  terms: true;
+  authority: true;
+  integrity: true;
+}
+
+export interface CreateRequestInput {
+  serviceSlug: string;
+  title: string;
+  answers: Record<string, unknown>;
+  deadline?: string;
+  declarations: Declarations;
+  marketingOptIn?: boolean;
+  submit: boolean;
+}
+
+// ---------- Commercial ----------
+
+export interface QuotationItem {
+  description: string;
+  amountKobo: number;
+}
+
+export interface PaymentPlanItem {
+  label: string;
+  percent: number;
+}
+
+export interface Quotation {
+  id: string;
+  version: number;
+  status: "sent" | "accepted" | "rejected" | "expired" | "superseded";
+  items: QuotationItem[];
+  totalKobo: number;
+  currency: "NGN";
+  paymentPlan: PaymentPlanItem[];
+  validUntil: string;
+  notes: string | null;
+  createdAt: string;
+}
+
+export interface Agreement {
+  id: string;
+  reference: string;
+  status: "pending_signature" | "signed" | "countersigned" | "void";
+  title: string;
+  version: string;
+  contentHash: string;
+  signedAt: string | null;
+  signedName: string | null;
+  downloadUrl: string | null;
+}
+
+export type AgreementWithContent = Agreement & { content: string };
+
+export interface Invoice {
+  id: string;
+  reference: string;
+  status: "draft" | "issued" | "paid" | "partially_paid" | "void" | "refunded";
+  label: string;
+  amountKobo: number;
+  paidKobo: number;
+  currency: "NGN";
+  dueDate: string | null;
+  issuedAt: string;
+}
+
+export type InvoiceWithRequest = Invoice & { request: { id: string; reference: string; title: string } };
+
+export interface PaymentVerification {
+  status: "success" | "pending" | "failed";
+  invoice: Invoice;
+}
+
+// ---------- Policies ----------
+
+export type PolicyKey = "terms" | "privacy" | "refund" | "integrity" | "ai-use" | "cookies";
+
+export interface PolicySummary {
+  key: PolicyKey;
+  title: string;
+  version: string;
+  publishedAt: string;
+}
+
+export type Policy = PolicySummary & { content: string };
+
+// ---------- Staff ----------
+
+export interface AdminOverview {
+  requestsByStatus: Record<RequestStatus, number>;
+  awaitingReview: number;
+  awaitingPayment: number;
+  overdueMilestones: number;
+  invoicedKobo: number;
+  collectedKobo: number;
+}
+
+// ---------- DOI & journals ----------
+
+export interface DoiQuote {
+  count: number;
+  unitKobo: number;
+  totalKobo: number;
+  currency: "NGN";
+}
+
+export interface Journal {
+  id: string;
+  title: string;
+  issnPrint: string | null;
+  issnOnline: string | null;
+  publisher: string;
+  url: string;
+  contactEmail: string;
+  frequency: string;
+  status: "pending_verification" | "verified" | "rejected";
+  createdAt: string;
+}
+
+export interface JournalInput {
+  title: string;
+  issnPrint?: string;
+  issnOnline?: string;
+  publisher: string;
+  url: string;
+  contactEmail: string;
+  frequency: string;
+}
