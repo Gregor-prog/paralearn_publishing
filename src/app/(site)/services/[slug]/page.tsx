@@ -205,9 +205,9 @@ function ServiceView({ service, division }: { service: ServiceWithForm; division
               <Link href={`/request?service=${service.slug}`} className="btn btn--paper">
                 Request this service <Arrow />
               </Link>
-              {service.slug === "doi-registration" && (
+              {service.division === "doi-identifiers" && (
                 <Link href="/doi" className="btn btn--line-light">
-                  Estimate DOI costs
+                  How DOIs work
                 </Link>
               )}
             </div>

@@ -88,7 +88,7 @@ export default function JournalForm() {
 
   return (
     <div className="wrap" style={{ maxWidth: 760 }}>
-      <AppTitle back={back} kicker="Journals" title="Register a journal" lede="We verify each journal before DOIs can be ordered for it." />
+      <AppTitle back={back} kicker="Journals" title="Register a journal" lede="We verify each journal's details once, so later requests for it move faster." />
       <form onSubmit={submit} noValidate className="auth__form">
         <TextField label="Journal title" value={form.title} onChange={set("title")} error={errors.title} />
         <div className="form-grid" style={{ gap: 20 }}>

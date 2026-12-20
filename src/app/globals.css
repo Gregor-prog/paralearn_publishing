@@ -1664,15 +1664,4 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   .auth__aside { display: none; }
 }
 
-/* DOI calculator */
-.calc { display: grid; gap: 24px; padding: clamp(24px, 3vw, 40px); border-radius: 6px; }
-.calc__count { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 8px; align-items: stretch; }
-.calc__count button { border: 1.5px solid color-mix(in oklch, var(--cloth-text) 40%, transparent); border-radius: var(--radius); background: transparent; color: var(--cloth-text); font-size: 1.5rem; cursor: pointer; }
-.calc__count button:hover { background: var(--cloth-text); color: var(--cloth); }
-.calc__count .input { text-align: center; font-family: var(--font-display); font-size: 1.75rem; font-variant-numeric: lining-nums tabular-nums; background: color-mix(in oklch, var(--cloth-text) 8%, transparent); border-color: color-mix(in oklch, var(--cloth-text) 28%, transparent); color: var(--cloth-text); }
-.calc input[type="range"] { width: 100%; accent-color: var(--brand-bright); min-height: 32px; }
-.calc__total { font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: lining-nums tabular-nums; margin: 0; }
-.calc__sum { font-size: 0.9375rem; color: var(--cloth-soft); margin: 8px 0 0; }
-.calc .field label { color: var(--cloth-text); }
-
 @media (max-width: 420px) { .nav__portal { display: none; } }

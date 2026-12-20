@@ -1,0 +1,3870 @@
+[
+  {
+    "slug": "undergraduate-research-support",
+    "name": "Undergraduate research support",
+    "division": "research",
+    "summary": "Guidance through your final-year project, from topic refinement to the final chapter.",
+    "deliverables": [
+      "Topic and scope advice",
+      "Chapter-by-chapter feedback",
+      "Methodology guidance",
+      "Referencing check"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "Agreed per chapter",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "about",
+          "title": "About your study",
+          "fields": [
+            {
+              "name": "academicLevel",
+              "label": "Academic level",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "undergraduate",
+                  "label": "Undergraduate"
+                }
+              ]
+            },
+            {
+              "name": "discipline",
+              "label": "Discipline / field of study",
+              "type": "text",
+              "required": true,
+              "max": 200
+            },
+            {
+              "name": "institution",
+              "label": "Institution",
+              "type": "text",
+              "required": true,
+              "max": 200
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "title": "Your project",
+          "fields": [
+            {
+              "name": "topic",
+              "label": "Topic or working title",
+              "type": "textarea",
+              "required": true,
+              "min": 5,
+              "max": 2000
+            },
+            {
+              "name": "methodology",
+              "label": "Methodology",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "quantitative",
+                  "label": "Quantitative"
+                },
+                {
+                  "value": "qualitative",
+                  "label": "Qualitative"
+                },
+                {
+                  "value": "mixed",
+                  "label": "Mixed methods"
+                },
+                {
+                  "value": "review",
+                  "label": "Literature / systematic review"
+                },
+                {
+                  "value": "undecided",
+                  "label": "Not decided yet"
+                }
+              ]
+            },
+            {
+              "name": "referencingStyle",
+              "label": "Referencing style",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "apa7",
+                  "label": "APA 7th"
+                },
+                {
+                  "value": "harvard",
+                  "label": "Harvard"
+                },
+                {
+                  "value": "mla",
+                  "label": "MLA"
+                },
+                {
+                  "value": "chicago",
+                  "label": "Chicago"
+                },
+                {
+                  "value": "ieee",
+                  "label": "IEEE"
+                },
+                {
+                  "value": "vancouver",
+                  "label": "Vancouver"
+                },
+                {
+                  "value": "oscola",
+                  "label": "OSCOLA"
+                },
+                {
+                  "value": "institution",
+                  "label": "My institution's style"
+                },
+                {
+                  "value": "unsure",
+                  "label": "Not sure yet"
+                }
+              ]
+            },
+            {
+              "name": "wordCount",
+              "label": "Approximate word count",
+              "type": "number",
+              "required": false,
+              "min": 100,
+              "max": 500000
+            },
+            {
+              "name": "chaptersNeeded",
+              "label": "Chapters you need support with",
+              "type": "multiselect",
+              "required": true,
+              "options": [
+                {
+                  "value": "ch1",
+                  "label": "Introduction"
+                },
+                {
+                  "value": "ch2",
+                  "label": "Literature review"
+                },
+                {
+                  "value": "ch3",
+                  "label": "Methodology"
+                },
+                {
+                  "value": "ch4",
+                  "label": "Results / analysis"
+                },
+                {
+                  "value": "ch5",
+                  "label": "Discussion & conclusion"
+                },
+                {
+                  "value": "all",
+                  "label": "The whole project"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supervisorGuidance",
+              "label": "Supervisor's comments or institutional guidelines",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "dissertation-support",
+    "name": "Dissertation support",
+    "division": "research",
+    "summary": "Structured, milestone-based support for master's dissertations.",
+    "deliverables": [
+      "Research plan",
+      "Chapter reviews with tracked comments",
+      "Methodology and analysis guidance",
+      "Final consistency and referencing review"
+    ],
+    "pricingModel": "milestone",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "Milestones agreed in the project plan",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "about",
+          "title": "About your study",
+          "fields": [
+            {
+              "name": "academicLevel",
+              "label": "Academic level",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "postgraduate_diploma",
+                  "label": "Postgraduate diploma"
+                },
+                {
+                  "value": "masters",
+                  "label": "Master's"
+                }
+              ]
+            },
+            {
+              "name": "discipline",
+              "label": "Discipline / field of study",
+              "type": "text",
+              "required": true,
+              "max": 200
+            },
+            {
+              "name": "institution",
+              "label": "Institution",
+              "type": "text",
+              "required": true,
+              "max": 200
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "title": "Your project",
+          "fields": [
+            {
+              "name": "topic",
+              "label": "Topic or working title",
+              "type": "textarea",
+              "required": true,
+              "min": 5,
+              "max": 2000
+            },
+            {
+              "name": "methodology",
+              "label": "Methodology",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "quantitative",
+                  "label": "Quantitative"
+                },
+                {
+                  "value": "qualitative",
+                  "label": "Qualitative"
+                },
+                {
+                  "value": "mixed",
+                  "label": "Mixed methods"
+                },
+                {
+                  "value": "review",
+                  "label": "Literature / systematic review"
+                },
+                {
+                  "value": "undecided",
+                  "label": "Not decided yet"
+                }
+              ]
+            },
+            {
+              "name": "referencingStyle",
+              "label": "Referencing style",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "apa7",
+                  "label": "APA 7th"
+                },
+                {
+                  "value": "harvard",
+                  "label": "Harvard"
+                },
+                {
+                  "value": "mla",
+                  "label": "MLA"
+                },
+                {
+                  "value": "chicago",
+                  "label": "Chicago"
+                },
+                {
+                  "value": "ieee",
+                  "label": "IEEE"
+                },
+                {
+                  "value": "vancouver",
+                  "label": "Vancouver"
+                },
+                {
+                  "value": "oscola",
+                  "label": "OSCOLA"
+                },
+                {
+                  "value": "institution",
+                  "label": "My institution's style"
+                },
+                {
+                  "value": "unsure",
+                  "label": "Not sure yet"
+                }
+              ]
+            },
+            {
+              "name": "wordCount",
+              "label": "Approximate word count",
+              "type": "number",
+              "required": false,
+              "min": 100,
+              "max": 500000
+            },
+            {
+              "name": "chaptersNeeded",
+              "label": "Chapters you need support with",
+              "type": "multiselect",
+              "required": true,
+              "options": [
+                {
+                  "value": "ch1",
+                  "label": "Introduction"
+                },
+                {
+                  "value": "ch2",
+                  "label": "Literature review"
+                },
+                {
+                  "value": "ch3",
+                  "label": "Methodology"
+                },
+                {
+                  "value": "ch4",
+                  "label": "Results / analysis"
+                },
+                {
+                  "value": "ch5",
+                  "label": "Discussion & conclusion"
+                },
+                {
+                  "value": "all",
+                  "label": "The whole dissertation"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supervisorGuidance",
+              "label": "Supervisor's comments or institutional guidelines",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "thesis-support",
+    "name": "Thesis support",
+    "division": "research",
+    "summary": "Long-form doctoral and MPhil thesis support, planned in milestones.",
+    "deliverables": [
+      "Thesis roadmap",
+      "Chapter development reviews",
+      "Methodological consultation",
+      "Pre-submission review"
+    ],
+    "pricingModel": "milestone",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "Milestones agreed in the project plan",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "about",
+          "title": "About your study",
+          "fields": [
+            {
+              "name": "academicLevel",
+              "label": "Academic level",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "mphil",
+                  "label": "MPhil"
+                },
+                {
+                  "value": "phd",
+                  "label": "PhD / Doctoral"
+                }
+              ]
+            },
+            {
+              "name": "discipline",
+              "label": "Discipline / field of study",
+              "type": "text",
+              "required": true,
+              "max": 200
+            },
+            {
+              "name": "institution",
+              "label": "Institution",
+              "type": "text",
+              "required": true,
+              "max": 200
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "title": "Your project",
+          "fields": [
+            {
+              "name": "topic",
+              "label": "Topic or working title",
+              "type": "textarea",
+              "required": true,
+              "min": 5,
+              "max": 2000
+            },
+            {
+              "name": "methodology",
+              "label": "Methodology",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "quantitative",
+                  "label": "Quantitative"
+                },
+                {
+                  "value": "qualitative",
+                  "label": "Qualitative"
+                },
+                {
+                  "value": "mixed",
+                  "label": "Mixed methods"
+                },
+                {
+                  "value": "review",
+                  "label": "Literature / systematic review"
+                },
+                {
+                  "value": "undecided",
+                  "label": "Not decided yet"
+                }
+              ]
+            },
+            {
+              "name": "referencingStyle",
+              "label": "Referencing style",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "apa7",
+                  "label": "APA 7th"
+                },
+                {
+                  "value": "harvard",
+                  "label": "Harvard"
+                },
+                {
+                  "value": "mla",
+                  "label": "MLA"
+                },
+                {
+                  "value": "chicago",
+                  "label": "Chicago"
+                },
+                {
+                  "value": "ieee",
+                  "label": "IEEE"
+                },
+                {
+                  "value": "vancouver",
+                  "label": "Vancouver"
+                },
+                {
+                  "value": "oscola",
+                  "label": "OSCOLA"
+                },
+                {
+                  "value": "institution",
+                  "label": "My institution's style"
+                },
+                {
+                  "value": "unsure",
+                  "label": "Not sure yet"
+                }
+              ]
+            },
+            {
+              "name": "wordCount",
+              "label": "Approximate word count",
+              "type": "number",
+              "required": false,
+              "min": 100,
+              "max": 500000
+            },
+            {
+              "name": "stage",
+              "label": "Current stage",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "proposal",
+                  "label": "Proposal"
+                },
+                {
+                  "value": "data_collection",
+                  "label": "Data collection"
+                },
+                {
+                  "value": "analysis",
+                  "label": "Analysis"
+                },
+                {
+                  "value": "writing",
+                  "label": "Writing up"
+                },
+                {
+                  "value": "corrections",
+                  "label": "Post-viva corrections"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supervisorGuidance",
+              "label": "Supervisor's comments or institutional guidelines",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "research-paper-development",
+    "name": "Research paper development",
+    "division": "research",
+    "summary": "Turn a study, thesis chapter or dataset into a journal-ready manuscript.",
+    "deliverables": [
+      "Manuscript structure plan",
+      "Developmental edit",
+      "Target-journal fit advice",
+      "Submission-ready formatting"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "2–4 weeks depending on scope",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "about",
+          "title": "About your study",
+          "fields": [
+            {
+              "name": "academicLevel",
+              "label": "Academic level",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "undergraduate",
+                  "label": "Undergraduate"
+                },
+                {
+                  "value": "postgraduate_diploma",
+                  "label": "Postgraduate diploma"
+                },
+                {
+                  "value": "masters",
+                  "label": "Master's"
+                },
+                {
+                  "value": "mphil",
+                  "label": "MPhil"
+                },
+                {
+                  "value": "phd",
+                  "label": "PhD / Doctoral"
+                },
+                {
+                  "value": "faculty",
+                  "label": "Faculty / independent researcher"
+                }
+              ]
+            },
+            {
+              "name": "discipline",
+              "label": "Discipline / field of study",
+              "type": "text",
+              "required": true,
+              "max": 200
+            },
+            {
+              "name": "institution",
+              "label": "Institution",
+              "type": "text",
+              "required": true,
+              "max": 200
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "title": "Your project",
+          "fields": [
+            {
+              "name": "topic",
+              "label": "Topic or working title",
+              "type": "textarea",
+              "required": true,
+              "min": 5,
+              "max": 2000
+            },
+            {
+              "name": "methodology",
+              "label": "Methodology",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "quantitative",
+                  "label": "Quantitative"
+                },
+                {
+                  "value": "qualitative",
+                  "label": "Qualitative"
+                },
+                {
+                  "value": "mixed",
+                  "label": "Mixed methods"
+                },
+                {
+                  "value": "review",
+                  "label": "Literature / systematic review"
+                },
+                {
+                  "value": "undecided",
+                  "label": "Not decided yet"
+                }
+              ]
+            },
+            {
+              "name": "referencingStyle",
+              "label": "Referencing style",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "apa7",
+                  "label": "APA 7th"
+                },
+                {
+                  "value": "harvard",
+                  "label": "Harvard"
+                },
+                {
+                  "value": "mla",
+                  "label": "MLA"
+                },
+                {
+                  "value": "chicago",
+                  "label": "Chicago"
+                },
+                {
+                  "value": "ieee",
+                  "label": "IEEE"
+                },
+                {
+                  "value": "vancouver",
+                  "label": "Vancouver"
+                },
+                {
+                  "value": "oscola",
+                  "label": "OSCOLA"
+                },
+                {
+                  "value": "institution",
+                  "label": "My institution's style"
+                },
+                {
+                  "value": "unsure",
+                  "label": "Not sure yet"
+                }
+              ]
+            },
+            {
+              "name": "wordCount",
+              "label": "Approximate word count",
+              "type": "number",
+              "required": false,
+              "min": 100,
+              "max": 500000
+            },
+            {
+              "name": "targetJournal",
+              "label": "Target journal (if known)",
+              "type": "text",
+              "required": false,
+              "max": 300
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supervisorGuidance",
+              "label": "Supervisor's comments or institutional guidelines",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "systematic-review",
+    "name": "Systematic and scoping reviews",
+    "division": "research",
+    "summary": "Protocol, search strategy, screening and PRISMA-compliant reporting.",
+    "deliverables": [
+      "Review protocol",
+      "Search strategy and log",
+      "Screening and extraction sheets",
+      "PRISMA flow diagram and write-up"
+    ],
+    "pricingModel": "milestone",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "Milestones agreed in the project plan",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "about",
+          "title": "About your study",
+          "fields": [
+            {
+              "name": "academicLevel",
+              "label": "Academic level",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "undergraduate",
+                  "label": "Undergraduate"
+                },
+                {
+                  "value": "postgraduate_diploma",
+                  "label": "Postgraduate diploma"
+                },
+                {
+                  "value": "masters",
+                  "label": "Master's"
+                },
+                {
+                  "value": "mphil",
+                  "label": "MPhil"
+                },
+                {
+                  "value": "phd",
+                  "label": "PhD / Doctoral"
+                },
+                {
+                  "value": "faculty",
+                  "label": "Faculty / independent researcher"
+                }
+              ]
+            },
+            {
+              "name": "discipline",
+              "label": "Discipline / field of study",
+              "type": "text",
+              "required": true,
+              "max": 200
+            },
+            {
+              "name": "institution",
+              "label": "Institution",
+              "type": "text",
+              "required": true,
+              "max": 200
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "title": "Your project",
+          "fields": [
+            {
+              "name": "topic",
+              "label": "Topic or working title",
+              "type": "textarea",
+              "required": true,
+              "min": 5,
+              "max": 2000
+            },
+            {
+              "name": "methodology",
+              "label": "Methodology",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "quantitative",
+                  "label": "Quantitative"
+                },
+                {
+                  "value": "qualitative",
+                  "label": "Qualitative"
+                },
+                {
+                  "value": "mixed",
+                  "label": "Mixed methods"
+                },
+                {
+                  "value": "review",
+                  "label": "Literature / systematic review"
+                },
+                {
+                  "value": "undecided",
+                  "label": "Not decided yet"
+                }
+              ]
+            },
+            {
+              "name": "referencingStyle",
+              "label": "Referencing style",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "apa7",
+                  "label": "APA 7th"
+                },
+                {
+                  "value": "harvard",
+                  "label": "Harvard"
+                },
+                {
+                  "value": "mla",
+                  "label": "MLA"
+                },
+                {
+                  "value": "chicago",
+                  "label": "Chicago"
+                },
+                {
+                  "value": "ieee",
+                  "label": "IEEE"
+                },
+                {
+                  "value": "vancouver",
+                  "label": "Vancouver"
+                },
+                {
+                  "value": "oscola",
+                  "label": "OSCOLA"
+                },
+                {
+                  "value": "institution",
+                  "label": "My institution's style"
+                },
+                {
+                  "value": "unsure",
+                  "label": "Not sure yet"
+                }
+              ]
+            },
+            {
+              "name": "wordCount",
+              "label": "Approximate word count",
+              "type": "number",
+              "required": false,
+              "min": 100,
+              "max": 500000
+            },
+            {
+              "name": "reviewType",
+              "label": "Review type",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "systematic",
+                  "label": "Systematic review"
+                },
+                {
+                  "value": "meta",
+                  "label": "Systematic review with meta-analysis"
+                },
+                {
+                  "value": "scoping",
+                  "label": "Scoping review"
+                },
+                {
+                  "value": "rapid",
+                  "label": "Rapid review"
+                }
+              ]
+            },
+            {
+              "name": "databases",
+              "label": "Databases you have access to",
+              "type": "textarea",
+              "required": false,
+              "max": 2000
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supervisorGuidance",
+              "label": "Supervisor's comments or institutional guidelines",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "proposal-development",
+    "name": "Research proposal development",
+    "division": "research",
+    "summary": "Proposals for admission, ethics approval, grants or supervisors.",
+    "deliverables": [
+      "Proposal structure",
+      "Literature positioning",
+      "Methodology section",
+      "Timeline and budget (if needed)"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "1–2 weeks",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "about",
+          "title": "About your study",
+          "fields": [
+            {
+              "name": "academicLevel",
+              "label": "Academic level",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "undergraduate",
+                  "label": "Undergraduate"
+                },
+                {
+                  "value": "postgraduate_diploma",
+                  "label": "Postgraduate diploma"
+                },
+                {
+                  "value": "masters",
+                  "label": "Master's"
+                },
+                {
+                  "value": "mphil",
+                  "label": "MPhil"
+                },
+                {
+                  "value": "phd",
+                  "label": "PhD / Doctoral"
+                },
+                {
+                  "value": "faculty",
+                  "label": "Faculty / independent researcher"
+                }
+              ]
+            },
+            {
+              "name": "discipline",
+              "label": "Discipline / field of study",
+              "type": "text",
+              "required": true,
+              "max": 200
+            },
+            {
+              "name": "institution",
+              "label": "Institution",
+              "type": "text",
+              "required": true,
+              "max": 200
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "title": "Your project",
+          "fields": [
+            {
+              "name": "topic",
+              "label": "Topic or working title",
+              "type": "textarea",
+              "required": true,
+              "min": 5,
+              "max": 2000
+            },
+            {
+              "name": "methodology",
+              "label": "Methodology",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "quantitative",
+                  "label": "Quantitative"
+                },
+                {
+                  "value": "qualitative",
+                  "label": "Qualitative"
+                },
+                {
+                  "value": "mixed",
+                  "label": "Mixed methods"
+                },
+                {
+                  "value": "review",
+                  "label": "Literature / systematic review"
+                },
+                {
+                  "value": "undecided",
+                  "label": "Not decided yet"
+                }
+              ]
+            },
+            {
+              "name": "referencingStyle",
+              "label": "Referencing style",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "apa7",
+                  "label": "APA 7th"
+                },
+                {
+                  "value": "harvard",
+                  "label": "Harvard"
+                },
+                {
+                  "value": "mla",
+                  "label": "MLA"
+                },
+                {
+                  "value": "chicago",
+                  "label": "Chicago"
+                },
+                {
+                  "value": "ieee",
+                  "label": "IEEE"
+                },
+                {
+                  "value": "vancouver",
+                  "label": "Vancouver"
+                },
+                {
+                  "value": "oscola",
+                  "label": "OSCOLA"
+                },
+                {
+                  "value": "institution",
+                  "label": "My institution's style"
+                },
+                {
+                  "value": "unsure",
+                  "label": "Not sure yet"
+                }
+              ]
+            },
+            {
+              "name": "wordCount",
+              "label": "Approximate word count",
+              "type": "number",
+              "required": false,
+              "min": 100,
+              "max": 500000
+            },
+            {
+              "name": "purpose",
+              "label": "Proposal purpose",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "admission",
+                  "label": "Admission"
+                },
+                {
+                  "value": "supervisor",
+                  "label": "Supervisor / department approval"
+                },
+                {
+                  "value": "ethics",
+                  "label": "Ethics approval"
+                },
+                {
+                  "value": "grant",
+                  "label": "Grant / funding"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supervisorGuidance",
+              "label": "Supervisor's comments or institutional guidelines",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "academic-editing",
+    "name": "Academic editing and proofreading",
+    "division": "research",
+    "summary": "Language, clarity, consistency and style editing with tracked changes.",
+    "deliverables": [
+      "Tracked-changes edited document",
+      "Clean copy",
+      "Editor comments"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "3–7 business days depending on length",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "details",
+          "title": "Your document",
+          "fields": [
+            {
+              "name": "academicLevel",
+              "label": "Academic level",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "undergraduate",
+                  "label": "Undergraduate"
+                },
+                {
+                  "value": "postgraduate_diploma",
+                  "label": "Postgraduate diploma"
+                },
+                {
+                  "value": "masters",
+                  "label": "Master's"
+                },
+                {
+                  "value": "mphil",
+                  "label": "MPhil"
+                },
+                {
+                  "value": "phd",
+                  "label": "PhD / Doctoral"
+                },
+                {
+                  "value": "faculty",
+                  "label": "Faculty / independent researcher"
+                }
+              ]
+            },
+            {
+              "name": "discipline",
+              "label": "Discipline / field of study",
+              "type": "text",
+              "required": true,
+              "max": 200
+            },
+            {
+              "name": "wordCount",
+              "label": "Approximate word count",
+              "type": "number",
+              "required": true,
+              "min": 100,
+              "max": 500000
+            },
+            {
+              "name": "editLevel",
+              "label": "Level of editing",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "proofread",
+                  "label": "Proofreading"
+                },
+                {
+                  "value": "copyedit",
+                  "label": "Copy-editing"
+                },
+                {
+                  "value": "substantive",
+                  "label": "Substantive editing"
+                }
+              ]
+            },
+            {
+              "name": "englishVariant",
+              "label": "English variant",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "uk",
+                  "label": "British English"
+                },
+                {
+                  "value": "us",
+                  "label": "American English"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "referencing-formatting",
+    "name": "Referencing and formatting",
+    "division": "research",
+    "summary": "Citation and reference-list correction and document formatting to your required style.",
+    "deliverables": [
+      "Corrected in-text citations",
+      "Formatted reference list",
+      "Formatted document"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "2–5 business days",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "details",
+          "title": "Your document",
+          "fields": [
+            {
+              "name": "referencingStyle",
+              "label": "Referencing style",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "apa7",
+                  "label": "APA 7th"
+                },
+                {
+                  "value": "harvard",
+                  "label": "Harvard"
+                },
+                {
+                  "value": "mla",
+                  "label": "MLA"
+                },
+                {
+                  "value": "chicago",
+                  "label": "Chicago"
+                },
+                {
+                  "value": "ieee",
+                  "label": "IEEE"
+                },
+                {
+                  "value": "vancouver",
+                  "label": "Vancouver"
+                },
+                {
+                  "value": "oscola",
+                  "label": "OSCOLA"
+                },
+                {
+                  "value": "institution",
+                  "label": "My institution's style"
+                },
+                {
+                  "value": "unsure",
+                  "label": "Not sure yet"
+                }
+              ]
+            },
+            {
+              "name": "referenceCount",
+              "label": "Approximate number of references",
+              "type": "number",
+              "required": true,
+              "min": 1,
+              "max": 5000
+            },
+            {
+              "name": "wordCount",
+              "label": "Approximate word count",
+              "type": "number",
+              "required": true,
+              "min": 100,
+              "max": 500000
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "research-consultation",
+    "name": "Research consultation",
+    "division": "research",
+    "summary": "A one-to-one session with a research consultant on any stage of your work.",
+    "deliverables": [
+      "Consultation session",
+      "Written summary of recommendations"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "Scheduled within 5 business days",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "details",
+          "title": "Your consultation",
+          "fields": [
+            {
+              "name": "academicLevel",
+              "label": "Academic level",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "undergraduate",
+                  "label": "Undergraduate"
+                },
+                {
+                  "value": "postgraduate_diploma",
+                  "label": "Postgraduate diploma"
+                },
+                {
+                  "value": "masters",
+                  "label": "Master's"
+                },
+                {
+                  "value": "mphil",
+                  "label": "MPhil"
+                },
+                {
+                  "value": "phd",
+                  "label": "PhD / Doctoral"
+                },
+                {
+                  "value": "faculty",
+                  "label": "Faculty / independent researcher"
+                }
+              ]
+            },
+            {
+              "name": "discipline",
+              "label": "Discipline / field of study",
+              "type": "text",
+              "required": true,
+              "max": 200
+            },
+            {
+              "name": "topic",
+              "label": "Topic or working title",
+              "type": "textarea",
+              "required": true,
+              "min": 5,
+              "max": 2000
+            },
+            {
+              "name": "questions",
+              "label": "What would you like to discuss?",
+              "type": "textarea",
+              "required": true,
+              "max": 5000
+            },
+            {
+              "name": "sessionFormat",
+              "label": "Session format",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "virtual",
+                  "label": "Virtual"
+                },
+                {
+                  "value": "in_person",
+                  "label": "In person (Port Harcourt)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "quantitative-analysis",
+    "name": "Quantitative data analysis",
+    "division": "data-analysis",
+    "summary": "Statistical analysis with clear output tables and an interpretation write-up.",
+    "deliverables": [
+      "Cleaned dataset",
+      "Analysis output",
+      "APA-style tables",
+      "Interpretation of results"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "5–10 business days after a complete dataset",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "about",
+          "title": "About your study",
+          "fields": [
+            {
+              "name": "academicLevel",
+              "label": "Academic level",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "undergraduate",
+                  "label": "Undergraduate"
+                },
+                {
+                  "value": "postgraduate_diploma",
+                  "label": "Postgraduate diploma"
+                },
+                {
+                  "value": "masters",
+                  "label": "Master's"
+                },
+                {
+                  "value": "mphil",
+                  "label": "MPhil"
+                },
+                {
+                  "value": "phd",
+                  "label": "PhD / Doctoral"
+                },
+                {
+                  "value": "faculty",
+                  "label": "Faculty / independent researcher"
+                }
+              ]
+            },
+            {
+              "name": "discipline",
+              "label": "Discipline / field of study",
+              "type": "text",
+              "required": true,
+              "max": 200
+            },
+            {
+              "name": "institution",
+              "label": "Institution",
+              "type": "text",
+              "required": false,
+              "max": 200
+            },
+            {
+              "name": "topic",
+              "label": "Topic or working title",
+              "type": "textarea",
+              "required": true,
+              "min": 5,
+              "max": 2000
+            }
+          ]
+        },
+        {
+          "id": "analysis",
+          "title": "Your data",
+          "fields": [
+            {
+              "name": "objectives",
+              "label": "Research objectives / questions",
+              "type": "textarea",
+              "required": true,
+              "min": 10,
+              "max": 5000
+            },
+            {
+              "name": "hypotheses",
+              "label": "Hypotheses (if any)",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            },
+            {
+              "name": "tests",
+              "label": "Analyses you expect (if known)",
+              "type": "multiselect",
+              "required": false,
+              "options": [
+                {
+                  "value": "descriptive",
+                  "label": "Descriptive statistics"
+                },
+                {
+                  "value": "ttest_anova",
+                  "label": "t-test / ANOVA"
+                },
+                {
+                  "value": "chi_square",
+                  "label": "Chi-square"
+                },
+                {
+                  "value": "correlation",
+                  "label": "Correlation"
+                },
+                {
+                  "value": "regression",
+                  "label": "Regression"
+                },
+                {
+                  "value": "sem",
+                  "label": "SEM / path analysis"
+                },
+                {
+                  "value": "panel",
+                  "label": "Panel / time series"
+                },
+                {
+                  "value": "unsure",
+                  "label": "Not sure — advise me"
+                }
+              ]
+            },
+            {
+              "name": "datasetFormat",
+              "label": "Dataset format",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "sav",
+                  "label": "SPSS (.sav)"
+                },
+                {
+                  "value": "dta",
+                  "label": "Stata (.dta)"
+                },
+                {
+                  "value": "xlsx",
+                  "label": "Excel"
+                },
+                {
+                  "value": "csv",
+                  "label": "CSV"
+                },
+                {
+                  "value": "paper",
+                  "label": "Paper questionnaires"
+                },
+                {
+                  "value": "not_collected",
+                  "label": "Not collected yet"
+                },
+                {
+                  "value": "other",
+                  "label": "Other"
+                }
+              ]
+            },
+            {
+              "name": "sampleSize",
+              "label": "Sample size",
+              "type": "number",
+              "required": true,
+              "min": 1,
+              "max": 10000000
+            },
+            {
+              "name": "software",
+              "label": "Preferred software",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "spss",
+                  "label": "SPSS"
+                },
+                {
+                  "value": "stata",
+                  "label": "Stata"
+                },
+                {
+                  "value": "r",
+                  "label": "R"
+                },
+                {
+                  "value": "python",
+                  "label": "Python"
+                },
+                {
+                  "value": "eviews",
+                  "label": "EViews"
+                },
+                {
+                  "value": "smartpls",
+                  "label": "SmartPLS"
+                },
+                {
+                  "value": "excel",
+                  "label": "Excel"
+                },
+                {
+                  "value": "no_preference",
+                  "label": "No preference"
+                }
+              ]
+            },
+            {
+              "name": "dataAuthorisation",
+              "label": "I confirm I am authorised to share this data, and it was collected with the required consent and ethical approval",
+              "type": "checkbox",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "qualitative-analysis",
+    "name": "Qualitative data analysis",
+    "division": "data-analysis",
+    "summary": "Coding, theme development and a findings write-up for interviews, FGDs and documents.",
+    "deliverables": [
+      "Codebook",
+      "Coded data",
+      "Thematic map",
+      "Findings write-up"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "1–3 weeks depending on volume",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "about",
+          "title": "About your study",
+          "fields": [
+            {
+              "name": "academicLevel",
+              "label": "Academic level",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "undergraduate",
+                  "label": "Undergraduate"
+                },
+                {
+                  "value": "postgraduate_diploma",
+                  "label": "Postgraduate diploma"
+                },
+                {
+                  "value": "masters",
+                  "label": "Master's"
+                },
+                {
+                  "value": "mphil",
+                  "label": "MPhil"
+                },
+                {
+                  "value": "phd",
+                  "label": "PhD / Doctoral"
+                },
+                {
+                  "value": "faculty",
+                  "label": "Faculty / independent researcher"
+                }
+              ]
+            },
+            {
+              "name": "discipline",
+              "label": "Discipline / field of study",
+              "type": "text",
+              "required": true,
+              "max": 200
+            },
+            {
+              "name": "institution",
+              "label": "Institution",
+              "type": "text",
+              "required": false,
+              "max": 200
+            },
+            {
+              "name": "topic",
+              "label": "Topic or working title",
+              "type": "textarea",
+              "required": true,
+              "min": 5,
+              "max": 2000
+            }
+          ]
+        },
+        {
+          "id": "analysis",
+          "title": "Your data",
+          "fields": [
+            {
+              "name": "objectives",
+              "label": "Research objectives / questions",
+              "type": "textarea",
+              "required": true,
+              "min": 10,
+              "max": 5000
+            },
+            {
+              "name": "hypotheses",
+              "label": "Hypotheses (if any)",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            },
+            {
+              "name": "approach",
+              "label": "Analytic approach",
+              "type": "select",
+              "required": false,
+              "options": [
+                {
+                  "value": "thematic",
+                  "label": "Thematic analysis"
+                },
+                {
+                  "value": "content",
+                  "label": "Content analysis"
+                },
+                {
+                  "value": "grounded",
+                  "label": "Grounded theory"
+                },
+                {
+                  "value": "ipa",
+                  "label": "IPA"
+                },
+                {
+                  "value": "discourse",
+                  "label": "Discourse analysis"
+                },
+                {
+                  "value": "unsure",
+                  "label": "Not sure — advise me"
+                }
+              ]
+            },
+            {
+              "name": "datasetFormat",
+              "label": "Dataset format",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "transcripts",
+                  "label": "Interview / FGD transcripts"
+                },
+                {
+                  "value": "audio",
+                  "label": "Audio recordings"
+                },
+                {
+                  "value": "documents",
+                  "label": "Documents"
+                },
+                {
+                  "value": "not_collected",
+                  "label": "Not collected yet"
+                }
+              ]
+            },
+            {
+              "name": "sampleSize",
+              "label": "Number of participants / transcripts",
+              "type": "number",
+              "required": true,
+              "min": 1,
+              "max": 10000000
+            },
+            {
+              "name": "software",
+              "label": "Preferred software",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "nvivo",
+                  "label": "NVivo"
+                },
+                {
+                  "value": "atlasti",
+                  "label": "ATLAS.ti"
+                },
+                {
+                  "value": "maxqda",
+                  "label": "MAXQDA"
+                },
+                {
+                  "value": "manual",
+                  "label": "Manual thematic analysis"
+                },
+                {
+                  "value": "no_preference",
+                  "label": "No preference"
+                }
+              ]
+            },
+            {
+              "name": "dataAuthorisation",
+              "label": "I confirm I am authorised to share this data, and it was collected with the required consent and ethical approval",
+              "type": "checkbox",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "questionnaire-design",
+    "name": "Questionnaire and instrument design",
+    "division": "data-analysis",
+    "summary": "Valid, reliable survey instruments aligned to your objectives.",
+    "deliverables": [
+      "Draft instrument",
+      "Variable map",
+      "Validity and reliability plan",
+      "Final instrument"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "3–7 business days",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "about",
+          "title": "About your study",
+          "fields": [
+            {
+              "name": "academicLevel",
+              "label": "Academic level",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "undergraduate",
+                  "label": "Undergraduate"
+                },
+                {
+                  "value": "postgraduate_diploma",
+                  "label": "Postgraduate diploma"
+                },
+                {
+                  "value": "masters",
+                  "label": "Master's"
+                },
+                {
+                  "value": "mphil",
+                  "label": "MPhil"
+                },
+                {
+                  "value": "phd",
+                  "label": "PhD / Doctoral"
+                },
+                {
+                  "value": "faculty",
+                  "label": "Faculty / independent researcher"
+                }
+              ]
+            },
+            {
+              "name": "discipline",
+              "label": "Discipline / field of study",
+              "type": "text",
+              "required": true,
+              "max": 200
+            },
+            {
+              "name": "institution",
+              "label": "Institution",
+              "type": "text",
+              "required": false,
+              "max": 200
+            },
+            {
+              "name": "topic",
+              "label": "Topic or working title",
+              "type": "textarea",
+              "required": true,
+              "min": 5,
+              "max": 2000
+            }
+          ]
+        },
+        {
+          "id": "analysis",
+          "title": "Instrument",
+          "fields": [
+            {
+              "name": "objectives",
+              "label": "Research objectives / questions",
+              "type": "textarea",
+              "required": true,
+              "min": 10,
+              "max": 5000
+            },
+            {
+              "name": "hypotheses",
+              "label": "Hypotheses (if any)",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            },
+            {
+              "name": "constructs",
+              "label": "Variables / constructs to measure",
+              "type": "textarea",
+              "required": true,
+              "max": 5000
+            },
+            {
+              "name": "targetPopulation",
+              "label": "Target population",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "administration",
+              "label": "How will it be administered?",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "online",
+                  "label": "Online"
+                },
+                {
+                  "value": "paper",
+                  "label": "Paper"
+                },
+                {
+                  "value": "interview",
+                  "label": "Interviewer-administered"
+                },
+                {
+                  "value": "mixed",
+                  "label": "Mixed"
+                }
+              ]
+            },
+            {
+              "name": "datasetFormat",
+              "label": "Dataset format",
+              "type": "select",
+              "required": false,
+              "options": [
+                {
+                  "value": "sav",
+                  "label": "SPSS (.sav)"
+                },
+                {
+                  "value": "dta",
+                  "label": "Stata (.dta)"
+                },
+                {
+                  "value": "xlsx",
+                  "label": "Excel"
+                },
+                {
+                  "value": "csv",
+                  "label": "CSV"
+                },
+                {
+                  "value": "paper",
+                  "label": "Paper questionnaires"
+                },
+                {
+                  "value": "not_collected",
+                  "label": "Not collected yet"
+                },
+                {
+                  "value": "other",
+                  "label": "Other"
+                }
+              ]
+            },
+            {
+              "name": "sampleSize",
+              "label": "Sample size",
+              "type": "number",
+              "required": false,
+              "min": 1,
+              "max": 10000000
+            },
+            {
+              "name": "software",
+              "label": "Preferred software",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "spss",
+                  "label": "SPSS"
+                },
+                {
+                  "value": "stata",
+                  "label": "Stata"
+                },
+                {
+                  "value": "r",
+                  "label": "R"
+                },
+                {
+                  "value": "python",
+                  "label": "Python"
+                },
+                {
+                  "value": "eviews",
+                  "label": "EViews"
+                },
+                {
+                  "value": "smartpls",
+                  "label": "SmartPLS"
+                },
+                {
+                  "value": "excel",
+                  "label": "Excel"
+                },
+                {
+                  "value": "no_preference",
+                  "label": "No preference"
+                }
+              ]
+            },
+            {
+              "name": "dataAuthorisation",
+              "label": "I confirm I am authorised to share this data, and it was collected with the required consent and ethical approval",
+              "type": "checkbox",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "book-publishing",
+    "name": "Book publishing",
+    "division": "publishing",
+    "summary": "From manuscript to print and ebook: editing, design, ISBN and production.",
+    "deliverables": [
+      "Edited manuscript",
+      "Interior layout",
+      "Cover design",
+      "ISBN",
+      "Print-ready and ebook files"
+    ],
+    "pricingModel": "milestone",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "Milestones agreed in the project plan",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "details",
+          "title": "Your book",
+          "fields": [
+            {
+              "name": "manuscriptTitle",
+              "label": "Working title",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "authors",
+              "label": "Author(s)",
+              "type": "text",
+              "required": true,
+              "max": 500
+            },
+            {
+              "name": "bookType",
+              "label": "Type of book",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "academic",
+                  "label": "Academic monograph"
+                },
+                {
+                  "value": "textbook",
+                  "label": "Textbook"
+                },
+                {
+                  "value": "edited",
+                  "label": "Edited volume"
+                },
+                {
+                  "value": "general",
+                  "label": "General non-fiction"
+                },
+                {
+                  "value": "fiction",
+                  "label": "Fiction"
+                }
+              ]
+            },
+            {
+              "name": "wordCount",
+              "label": "Approximate word count",
+              "type": "number",
+              "required": true,
+              "min": 100,
+              "max": 500000
+            },
+            {
+              "name": "manuscriptStatus",
+              "label": "Manuscript status",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "complete",
+                  "label": "Complete"
+                },
+                {
+                  "value": "nearly",
+                  "label": "Nearly complete"
+                },
+                {
+                  "value": "in_progress",
+                  "label": "In progress"
+                }
+              ]
+            },
+            {
+              "name": "servicesNeeded",
+              "label": "Services needed",
+              "type": "multiselect",
+              "required": true,
+              "options": [
+                {
+                  "value": "editing",
+                  "label": "Editing"
+                },
+                {
+                  "value": "typesetting",
+                  "label": "Typesetting / layout"
+                },
+                {
+                  "value": "cover",
+                  "label": "Cover design"
+                },
+                {
+                  "value": "isbn",
+                  "label": "ISBN"
+                },
+                {
+                  "value": "print",
+                  "label": "Printing"
+                },
+                {
+                  "value": "ebook",
+                  "label": "Ebook"
+                }
+              ]
+            },
+            {
+              "name": "printRun",
+              "label": "Expected print run",
+              "type": "number",
+              "required": false,
+              "min": 1,
+              "max": 1000000
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "journal-publishing",
+    "name": "Journal publishing services",
+    "division": "publishing",
+    "summary": "Production support for journal issues: copy-editing, typesetting and online publication.",
+    "deliverables": [
+      "Copy-edited articles",
+      "Typeset PDFs",
+      "Issue assembly",
+      "Online publication"
+    ],
+    "pricingModel": "milestone",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "Per issue, agreed in the project plan",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "journal",
+          "title": "Your journal",
+          "fields": [
+            {
+              "name": "journalTitle",
+              "label": "Journal title",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "issn",
+              "label": "ISSN (print or online)",
+              "help": "Format 1234-567X",
+              "type": "text",
+              "required": false,
+              "max": 9
+            },
+            {
+              "name": "publisher",
+              "label": "Publisher",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "journalUrl",
+              "label": "Journal website URL",
+              "type": "text",
+              "required": true,
+              "max": 500
+            },
+            {
+              "name": "frequency",
+              "label": "Publication frequency",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "monthly",
+                  "label": "Monthly"
+                },
+                {
+                  "value": "bimonthly",
+                  "label": "Every two months"
+                },
+                {
+                  "value": "quarterly",
+                  "label": "Quarterly"
+                },
+                {
+                  "value": "biannual",
+                  "label": "Twice a year"
+                },
+                {
+                  "value": "annual",
+                  "label": "Annually"
+                },
+                {
+                  "value": "continuous",
+                  "label": "Continuous publication"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "details",
+          "title": "What you need",
+          "fields": [
+            {
+              "name": "articlesPerIssue",
+              "label": "Articles per issue",
+              "type": "number",
+              "required": true,
+              "min": 1,
+              "max": 500
+            },
+            {
+              "name": "servicesNeeded",
+              "label": "Services needed",
+              "type": "multiselect",
+              "required": true,
+              "options": [
+                {
+                  "value": "copyedit",
+                  "label": "Copy-editing"
+                },
+                {
+                  "value": "typeset",
+                  "label": "Typesetting"
+                },
+                {
+                  "value": "xml",
+                  "label": "JATS XML"
+                },
+                {
+                  "value": "upload",
+                  "label": "Online publication"
+                },
+                {
+                  "value": "doi",
+                  "label": "DOI deposit under your own prefix"
+                }
+              ]
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        },
+        {
+          "id": "files",
+          "title": "Files",
+          "fields": [
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "conference-proceedings",
+    "name": "Conference proceedings publishing",
+    "division": "publishing",
+    "summary": "Edited, designed and identified proceedings for academic conferences.",
+    "deliverables": [
+      "Copy-edited papers",
+      "Proceedings layout",
+      "ISBN / DOIs (where applicable)",
+      "Final PDF and print files"
+    ],
+    "pricingModel": "milestone",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "Milestones agreed in the project plan",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "details",
+          "title": "Your conference",
+          "fields": [
+            {
+              "name": "conferenceName",
+              "label": "Conference name",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "organiser",
+              "label": "Organising institution",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "paperCount",
+              "label": "Number of papers",
+              "type": "number",
+              "required": true,
+              "min": 1,
+              "max": 5000
+            },
+            {
+              "name": "conferenceDate",
+              "label": "Conference date",
+              "type": "date",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "editorial-services",
+    "name": "Editorial services",
+    "division": "publishing",
+    "summary": "Managing editing, peer-review coordination and editorial workflow support.",
+    "deliverables": [
+      "Editorial workflow plan",
+      "Peer-review coordination",
+      "Editorial reports"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "Ongoing, agreed per engagement",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "details",
+          "title": "Editorial support",
+          "fields": [
+            {
+              "name": "publicationTitle",
+              "label": "Publication title",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "support",
+              "label": "Support needed",
+              "type": "multiselect",
+              "required": true,
+              "options": [
+                {
+                  "value": "peer_review",
+                  "label": "Peer-review coordination"
+                },
+                {
+                  "value": "managing",
+                  "label": "Managing editing"
+                },
+                {
+                  "value": "copyedit",
+                  "label": "Copy-editing"
+                },
+                {
+                  "value": "policies",
+                  "label": "Editorial policies"
+                }
+              ]
+            },
+            {
+              "name": "volume",
+              "label": "Expected volume (manuscripts per year)",
+              "type": "number",
+              "required": false,
+              "min": 1,
+              "max": 100000
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "publication-design",
+    "name": "Publication design",
+    "division": "publishing",
+    "summary": "Layout and visual design for books, reports, journals and academic posters.",
+    "deliverables": [
+      "Design concepts",
+      "Final layout",
+      "Print-ready PDF"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "1–3 weeks",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "details",
+          "title": "Your publication",
+          "fields": [
+            {
+              "name": "publicationType",
+              "label": "What are we designing?",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "book",
+                  "label": "Book interior"
+                },
+                {
+                  "value": "cover",
+                  "label": "Cover"
+                },
+                {
+                  "value": "report",
+                  "label": "Report"
+                },
+                {
+                  "value": "journal",
+                  "label": "Journal template"
+                },
+                {
+                  "value": "poster",
+                  "label": "Academic poster"
+                }
+              ]
+            },
+            {
+              "name": "pageCount",
+              "label": "Approximate page count",
+              "type": "number",
+              "required": false,
+              "min": 1,
+              "max": 5000
+            },
+            {
+              "name": "brandAssets",
+              "label": "Brand guidelines or examples you like",
+              "type": "textarea",
+              "required": false,
+              "max": 3000
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "doi-advice",
+    "name": "DOI advice and metadata preparation",
+    "division": "doi-identifiers",
+    "summary": "Advice on getting DOIs for articles, books, chapters or datasets, with the metadata prepared and checked so your publisher or sponsor can deposit it.",
+    "deliverables": [
+      "Advice on the right registration route",
+      "Checked, deposit-ready metadata",
+      "Landing-page checklist"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "Agreed in your quotation",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "details",
+          "title": "Your publications",
+          "fields": [
+            {
+              "name": "contentType",
+              "label": "Type of work",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "articles",
+                  "label": "Journal articles"
+                },
+                {
+                  "value": "books",
+                  "label": "Books or chapters"
+                },
+                {
+                  "value": "reports",
+                  "label": "Reports"
+                },
+                {
+                  "value": "datasets",
+                  "label": "Datasets"
+                },
+                {
+                  "value": "proceedings",
+                  "label": "Conference papers"
+                },
+                {
+                  "value": "mixed",
+                  "label": "Mixed"
+                }
+              ]
+            },
+            {
+              "name": "itemCount",
+              "label": "Roughly how many items?",
+              "type": "number",
+              "required": true,
+              "min": 1,
+              "max": 10000
+            },
+            {
+              "name": "venue",
+              "label": "Journal, publisher or repository",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "hasPrefix",
+              "label": "Does the publisher already have a DOI prefix?",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "yes",
+                  "label": "Yes"
+                },
+                {
+                  "value": "no",
+                  "label": "No"
+                },
+                {
+                  "value": "unsure",
+                  "label": "Not sure"
+                }
+              ]
+            },
+            {
+              "name": "metadataReady",
+              "label": "Titles, authors, dates and URLs are ready in a spreadsheet",
+              "type": "checkbox",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "crossref-membership-support",
+    "name": "Crossref membership support",
+    "division": "doi-identifiers",
+    "summary": "Help a journal or institution apply for its own Crossref membership or find a sponsor, then set up a DOI workflow under its own prefix.",
+    "deliverables": [
+      "Membership or sponsor application pack",
+      "Journal metadata profile",
+      "DOI suffix scheme",
+      "Workflow guide and help with your first deposit"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "Depends on Crossref or sponsor processing",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "journal",
+          "title": "Your journal",
+          "fields": [
+            {
+              "name": "journalTitle",
+              "label": "Journal title",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "issn",
+              "label": "ISSN (print or online)",
+              "help": "Format 1234-567X",
+              "type": "text",
+              "required": false,
+              "max": 9
+            },
+            {
+              "name": "publisher",
+              "label": "Publisher",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "journalUrl",
+              "label": "Journal website URL",
+              "type": "text",
+              "required": true,
+              "max": 500
+            },
+            {
+              "name": "frequency",
+              "label": "Publication frequency",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "monthly",
+                  "label": "Monthly"
+                },
+                {
+                  "value": "bimonthly",
+                  "label": "Every two months"
+                },
+                {
+                  "value": "quarterly",
+                  "label": "Quarterly"
+                },
+                {
+                  "value": "biannual",
+                  "label": "Twice a year"
+                },
+                {
+                  "value": "annual",
+                  "label": "Annually"
+                },
+                {
+                  "value": "continuous",
+                  "label": "Continuous publication"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "details",
+          "title": "What you need",
+          "fields": [
+            {
+              "name": "articlesPerYear",
+              "label": "Articles published per year",
+              "type": "number",
+              "required": true,
+              "min": 1,
+              "max": 100000
+            },
+            {
+              "name": "backIssues",
+              "label": "We also want DOIs for back issues",
+              "type": "checkbox",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        },
+        {
+          "id": "files",
+          "title": "Files",
+          "fields": [
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "isbn-issn-assistance",
+    "name": "ISBN and ISSN assistance",
+    "division": "doi-identifiers",
+    "summary": "Help preparing and filing ISBN or ISSN applications with the national agencies.",
+    "deliverables": [
+      "Application pack",
+      "Filing support",
+      "Identifier confirmation"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "Depends on the issuing agency",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "details",
+          "title": "Identifier",
+          "fields": [
+            {
+              "name": "identifierType",
+              "label": "Identifier",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "isbn",
+                  "label": "ISBN (books)"
+                },
+                {
+                  "value": "issn",
+                  "label": "ISSN (serials)"
+                }
+              ]
+            },
+            {
+              "name": "publicationTitle",
+              "label": "Publication title",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "publisher",
+              "label": "Publisher",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "format",
+              "label": "Format",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "print",
+                  "label": "Print"
+                },
+                {
+                  "value": "online",
+                  "label": "Online"
+                },
+                {
+                  "value": "both",
+                  "label": "Print and online"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "ojs-deployment",
+    "name": "OJS deployment",
+    "division": "journal-infrastructure",
+    "summary": "Open Journal Systems installed, configured and branded for your journal.",
+    "deliverables": [
+      "OJS installation",
+      "Journal configuration and theme",
+      "Editorial roles set up",
+      "Staff walkthrough"
+    ],
+    "pricingModel": "milestone",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "Milestones agreed in the project plan",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "journal",
+          "title": "Your journal",
+          "fields": [
+            {
+              "name": "journalTitle",
+              "label": "Journal title",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "issn",
+              "label": "ISSN (print or online)",
+              "help": "Format 1234-567X",
+              "type": "text",
+              "required": false,
+              "max": 9
+            },
+            {
+              "name": "publisher",
+              "label": "Publisher",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "journalUrl",
+              "label": "Journal website URL",
+              "type": "text",
+              "required": true,
+              "max": 500
+            },
+            {
+              "name": "frequency",
+              "label": "Publication frequency",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "monthly",
+                  "label": "Monthly"
+                },
+                {
+                  "value": "bimonthly",
+                  "label": "Every two months"
+                },
+                {
+                  "value": "quarterly",
+                  "label": "Quarterly"
+                },
+                {
+                  "value": "biannual",
+                  "label": "Twice a year"
+                },
+                {
+                  "value": "annual",
+                  "label": "Annually"
+                },
+                {
+                  "value": "continuous",
+                  "label": "Continuous publication"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "details",
+          "title": "What you need",
+          "fields": [
+            {
+              "name": "hosting",
+              "label": "Hosting",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "managed",
+                  "label": "Managed by Parakletus"
+                },
+                {
+                  "value": "own",
+                  "label": "On our own server"
+                }
+              ]
+            },
+            {
+              "name": "journalCount",
+              "label": "Number of journals",
+              "type": "number",
+              "required": true,
+              "min": 1,
+              "max": 100
+            },
+            {
+              "name": "migration",
+              "label": "We need existing content migrated",
+              "type": "checkbox",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        },
+        {
+          "id": "files",
+          "title": "Files",
+          "fields": [
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "indexing-readiness-assessment",
+    "name": "Indexing readiness assessment",
+    "division": "journal-infrastructure",
+    "summary": "A gap analysis of your journal against indexing databases' criteria.",
+    "deliverables": [
+      "Criteria checklist",
+      "Gap analysis report",
+      "Prioritised action plan"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "2–3 weeks",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "journal",
+          "title": "Your journal",
+          "fields": [
+            {
+              "name": "journalTitle",
+              "label": "Journal title",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "issn",
+              "label": "ISSN (print or online)",
+              "help": "Format 1234-567X",
+              "type": "text",
+              "required": false,
+              "max": 9
+            },
+            {
+              "name": "publisher",
+              "label": "Publisher",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "journalUrl",
+              "label": "Journal website URL",
+              "type": "text",
+              "required": true,
+              "max": 500
+            },
+            {
+              "name": "frequency",
+              "label": "Publication frequency",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "monthly",
+                  "label": "Monthly"
+                },
+                {
+                  "value": "bimonthly",
+                  "label": "Every two months"
+                },
+                {
+                  "value": "quarterly",
+                  "label": "Quarterly"
+                },
+                {
+                  "value": "biannual",
+                  "label": "Twice a year"
+                },
+                {
+                  "value": "annual",
+                  "label": "Annually"
+                },
+                {
+                  "value": "continuous",
+                  "label": "Continuous publication"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "details",
+          "title": "What you need",
+          "fields": [
+            {
+              "name": "targetIndexes",
+              "label": "Target indexes",
+              "type": "multiselect",
+              "required": true,
+              "options": [
+                {
+                  "value": "doaj",
+                  "label": "DOAJ"
+                },
+                {
+                  "value": "scopus",
+                  "label": "Scopus"
+                },
+                {
+                  "value": "wos",
+                  "label": "Web of Science"
+                },
+                {
+                  "value": "ajol",
+                  "label": "AJOL"
+                },
+                {
+                  "value": "scholar",
+                  "label": "Google Scholar"
+                },
+                {
+                  "value": "crossref",
+                  "label": "Crossref"
+                }
+              ]
+            },
+            {
+              "name": "issuesPublished",
+              "label": "Issues published so far",
+              "type": "number",
+              "required": true,
+              "min": 0,
+              "max": 10000
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        },
+        {
+          "id": "files",
+          "title": "Files",
+          "fields": [
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "university-departmental-programme",
+    "name": "University departmental research programme",
+    "division": "training",
+    "summary": "A structured research-skills programme delivered to a university department.",
+    "deliverables": [
+      "Needs assessment",
+      "Programme delivery",
+      "Training materials",
+      "Participant certificates",
+      "Programme report"
+    ],
+    "pricingModel": "fixed",
+    "basePriceKobo": 55000000,
+    "currency": "NGN",
+    "turnaround": "Scheduled with the department",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "details",
+          "title": "Your programme",
+          "fields": [
+            {
+              "name": "institution",
+              "label": "Institution",
+              "type": "text",
+              "required": true,
+              "max": 200
+            },
+            {
+              "name": "department",
+              "label": "Department / faculty",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "participants",
+              "label": "Expected participants",
+              "type": "number",
+              "required": true,
+              "min": 1,
+              "max": 5000
+            },
+            {
+              "name": "format",
+              "label": "Format",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "onsite",
+                  "label": "On site"
+                },
+                {
+                  "value": "virtual",
+                  "label": "Virtual"
+                },
+                {
+                  "value": "hybrid",
+                  "label": "Hybrid"
+                }
+              ]
+            },
+            {
+              "name": "preferredDates",
+              "label": "Preferred dates",
+              "type": "text",
+              "required": false,
+              "max": 300
+            },
+            {
+              "name": "topics",
+              "label": "Topics of interest",
+              "type": "multiselect",
+              "required": false,
+              "options": [
+                {
+                  "value": "methods",
+                  "label": "Research methods"
+                },
+                {
+                  "value": "writing",
+                  "label": "Academic writing"
+                },
+                {
+                  "value": "analysis",
+                  "label": "Data analysis"
+                },
+                {
+                  "value": "publishing",
+                  "label": "Publishing in journals"
+                },
+                {
+                  "value": "ethics",
+                  "label": "Research ethics and integrity"
+                },
+                {
+                  "value": "ai",
+                  "label": "Responsible use of AI"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "custom-training",
+    "name": "Custom training and workshops",
+    "division": "training",
+    "summary": "Workshops for research groups, journals and organisations, tailored to your needs.",
+    "deliverables": [
+      "Workshop plan",
+      "Delivery",
+      "Materials"
+    ],
+    "pricingModel": "quote",
+    "basePriceKobo": null,
+    "currency": "NGN",
+    "turnaround": "Scheduled on request",
+    "formSchema": {
+      "steps": [
+        {
+          "id": "details",
+          "title": "Your workshop",
+          "fields": [
+            {
+              "name": "organisation",
+              "label": "Organisation",
+              "type": "text",
+              "required": true,
+              "max": 300
+            },
+            {
+              "name": "participants",
+              "label": "Expected participants",
+              "type": "number",
+              "required": true,
+              "min": 1,
+              "max": 5000
+            },
+            {
+              "name": "format",
+              "label": "Format",
+              "type": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "onsite",
+                  "label": "On site"
+                },
+                {
+                  "value": "virtual",
+                  "label": "Virtual"
+                },
+                {
+                  "value": "hybrid",
+                  "label": "Hybrid"
+                }
+              ]
+            },
+            {
+              "name": "goals",
+              "label": "What should participants be able to do afterwards?",
+              "type": "textarea",
+              "required": true,
+              "max": 3000
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "title": "Timeline and files",
+          "fields": [
+            {
+              "name": "deadline",
+              "label": "Deadline",
+              "help": "When you need the work. Also used as the request deadline.",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "supportingFiles",
+              "label": "Supporting documents",
+              "help": "Upload after saving the request (max 25 MB each).",
+              "type": "file",
+              "required": false
+            },
+            {
+              "name": "notes",
+              "label": "Anything else we should know?",
+              "type": "textarea",
+              "required": false,
+              "max": 5000
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -12,7 +12,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   title: "Services",
   description:
-    "Research and academic support, data analysis, scholarly publishing, DOI registration, journal infrastructure and training, plus editing, cover design, ISBN, printing and marketing for authors in Nigeria and beyond.",
+    "Research and academic support, data analysis, scholarly publishing, DOI advice, journal infrastructure and training, plus editing, cover design, ISBN, printing and marketing for authors in Nigeria and beyond.",
   path: "/services",
 });
 

@@ -35,7 +35,7 @@ export interface MockDb {
   staffMeta: Record<string, { status: "active" | "suspended"; lastLoginAt: string | null }>;
 }
 
-export const MOCK_DB_VERSION = 4;
+export const MOCK_DB_VERSION = 5;
 
 
 const DAY = 86_400_000;
@@ -279,16 +279,17 @@ export function createSeed(): MockDb {
   });
 
   // 1. In progress, deposit paid, second instalment due.
-  const r1 = base(341, "Statistical analysis for MSc thesis on maternal health outcomes", "statistical-analysis", "in_progress", -34, amaka, 30);
+  const r1 = base(341, "Statistical analysis for MSc thesis on maternal health outcomes", "quantitative-analysis", "in_progress", -34, amaka, 30);
   r1.answers = {
-    level: "masters",
-    institution: "",
+    academicLevel: "masters",
     discipline: "Public Health",
-    dataStatus: "collected",
-    sampleSize: 412,
-    software: ["spss"],
+    topic: "Antenatal care use and facility delivery among women in Rivers State",
     objectives: "1. Describe utilisation of antenatal care among respondents.\n2. Test association between education level and facility delivery.\n3. Identify predictors of facility delivery using logistic regression.",
-    needsInterpretation: true,
+    tests: ["descriptive", "chi_square", "regression"],
+    datasetFormat: "sav",
+    sampleSize: 412,
+    software: "spss",
+    dataAuthorisation: true,
   };
   r1.statusHistory = hist(
     ["submitted", -34, null, "Amaka Obi"],
@@ -327,7 +328,16 @@ export function createSeed(): MockDb {
 
   // 2. Quotation waiting for the client.
   const r2 = base(352, "Publishing my book: Social Work Practice in Nigeria", "book-publishing", "quotation_available", -6, amaka, 120);
-  r2.answers = { genre: "academic", stage: "draft", wordCount: 68000, needs: ["editing", "cover", "typesetting", "isbn", "print"], copies: 300, notes: "I'd like copies ready before the department's book launch in April." };
+  r2.answers = {
+    manuscriptTitle: "Social Work Practice in Nigeria",
+    authors: "Amaka Obi",
+    bookType: "academic",
+    wordCount: 68000,
+    manuscriptStatus: "nearly",
+    servicesNeeded: ["editing", "typesetting", "cover", "isbn", "print"],
+    printRun: 300,
+    notes: "I'd like copies ready before the department's book launch in April.",
+  };
   r2.statusHistory = hist(["submitted", -6, null, "Amaka Obi"], ["under_review", -5, null], ["quotation_available", -1, "Quotation v1 sent."]);
   r2.quotations = [
     quote(1, [["Structural and copy edit (68,000 words)", 340000], ["Cover design: front, spine, back", 120000], ["Typesetting and interior layout", 150000], ["ISBN guidance and EAN-13 barcode", 25000], ["Printing: 300 paperback copies, proof copy first", 900000]], [["Deposit", 50], ["After design approval", 30], ["Before print run", 20]], -1, "sent", "Printing price assumes A5, 280 pages, black interior and a full-colour cover. We'll confirm after typesetting."),
@@ -337,8 +347,8 @@ export function createSeed(): MockDb {
   r2.updatedAt = at(-1);
 
   // 3. Agreement waiting for signature.
-  const r3 = base(358, "PhD thesis editing: chapters one to five", "thesis-editing", "awaiting_agreement", -9, amaka, 21);
-  r3.answers = { level: "phd", discipline: "Sociology", wordCount: 54000, editType: ["language", "referencing"], citationStyle: "apa", notes: "My supervisor says the referencing is inconsistent." };
+  const r3 = base(358, "PhD thesis editing: chapters one to five", "academic-editing", "awaiting_agreement", -9, amaka, 21);
+  r3.answers = { academicLevel: "phd", discipline: "Sociology", wordCount: 54000, editLevel: "copyedit", englishVariant: "uk", notes: "My supervisor says the referencing is inconsistent." };
   r3.statusHistory = hist(["submitted", -9, null, "Amaka Obi"], ["under_review", -8, null], ["quotation_available", -4, null], ["awaiting_agreement", -2, null, "Amaka Obi"]);
   const q3 = quote(1, [["Language and referencing edit (54,000 words)", 162000]], [["Deposit", 50], ["On delivery", 50]], -4, "accepted");
   r3.quotations = [q3];
@@ -346,28 +356,28 @@ export function createSeed(): MockDb {
   r3.updatedAt = at(-2);
 
   // 4. Signed, invoice unpaid.
-  const r4 = base(363, "DOIs for twelve conference papers", "doi-registration", "awaiting_payment", -5, amaka);
-  r4.answers = { contentType: "conference", count: 12, journalTitle: "Proceedings of the Demo Social Sciences Conference", hasMetadata: true };
+  const r4 = base(363, "DOI advice for twelve conference papers", "doi-advice", "awaiting_payment", -5, amaka);
+  r4.answers = { contentType: "proceedings", itemCount: 12, venue: "Proceedings of the Demo Social Sciences Conference", hasPrefix: "no", metadataReady: true };
   r4.statusHistory = hist(["submitted", -5, null, "Amaka Obi"], ["under_review", -5, null], ["quotation_available", -4, null], ["awaiting_agreement", -3, null, "Amaka Obi"], ["awaiting_payment", -3, null, "Amaka Obi"]);
-  const q4 = quote(1, [["DOI registration × 12 (₦5,000 each)", 60000]], [["Full payment", 100]], -4, "accepted", "Excludes onboarding fees and taxes, if any apply.");
+  const q4 = quote(1, [["Metadata preparation and checks, 12 papers", 45000], ["Advice on Crossref membership or a sponsor", 15000]], [["Full payment", 100]], -4, "accepted", "Excludes Crossref's own membership and registration fees, which the publisher pays directly.");
   r4.quotations = [q4];
   r4.agreement = makeAgreement(r4, q4, { day: -3, name: "Amaka Chinwe Obi" });
   r4.invoices = [inv("PP-INV-2026-000363", "Full payment", 60000, 0, "issued", -3, 4)];
   r4.updatedAt = at(-3);
 
   // 5. Newly submitted (another client, institution).
-  const r5 = base(370, "Journal platform for the Demo Journal of Library Studies", "journal-setup", "submitted", -1, ngozi, 90);
-  r5.answers = { journalTitle: "Demo Journal of Library Studies", status: "new", owner: "Demo Polytechnic Library", frequency: "biannual", hasIssn: false };
+  const r5 = base(370, "Journal platform for the Demo Journal of Library Studies", "ojs-deployment", "submitted", -1, ngozi, 90);
+  r5.answers = { journalTitle: "Demo Journal of Library Studies", publisher: "Demo Polytechnic Library", journalUrl: "https://journals.demo-polytechnic.example/jls", frequency: "biannual", hosting: "managed", journalCount: 1, migration: false };
   r5.statusHistory = hist(["submitted", -1, null, "Ngozi Eze"]);
 
   // 6. Draft.
-  const r6 = base(374, "Literature review on community health worker retention", "literature-review-support", "draft", 0, amaka);
-  r6.answers = { level: "masters", discipline: "Public Health", question: "What factors influence the retention of community health workers in sub-Saharan Africa?" };
+  const r6 = base(374, "Literature review on community health worker retention", "systematic-review", "draft", 0, amaka);
+  r6.answers = { academicLevel: "masters", discipline: "Public Health", topic: "What factors influence the retention of community health workers in sub-Saharan Africa?", reviewType: "scoping" };
   r6.statusHistory = hist(["draft", 0, null, "Amaka Obi"]);
 
   // 7. Completed.
-  const r7 = base(298, "Questionnaire review for undergraduate project", "survey-design", "completed", -80, amaka);
-  r7.answers = { level: "undergraduate", discipline: "Social Work", start: "review", mode: "paper", constructs: "Attitudes to elderly care; family support." };
+  const r7 = base(298, "Questionnaire review for undergraduate project", "questionnaire-design", "completed", -80, amaka);
+  r7.answers = { academicLevel: "undergraduate", discipline: "Social Work", topic: "Family support for elderly care in Port Harcourt", objectives: "Review an existing draft questionnaire.", constructs: "Attitudes to elderly care; family support.", targetPopulation: "Households in Obio/Akpor", administration: "paper", software: "spss" };
   r7.statusHistory = hist(["submitted", -80, null, "Amaka Obi"], ["under_review", -79, null], ["quotation_available", -78, null], ["awaiting_agreement", -78, null, "Amaka Obi"], ["awaiting_payment", -78, null, "Amaka Obi"], ["confirmed", -77, null, "System"], ["in_progress", -77, null], ["quality_review", -72, null], ["awaiting_feedback", -71, null], ["completed", -68, "Client approved the final questionnaire."]);
   const q7 = quote(1, [["Questionnaire review and coding frame", 35000]], [["Full payment", 100]], -78, "accepted");
   r7.quotations = [q7];
@@ -378,8 +388,8 @@ export function createSeed(): MockDb {
   r7.attachments = [file("questionnaire-final-reviewed.pdf", 204_800, "application/pdf", -71, "deliverable", staffName)];
 
   // 8. Awaiting clarification (institution client).
-  const r8 = base(366, "Research methods training for 40 final-year students", "research-methods-training", "awaiting_clarification", -4, ngozi, 45);
-  r8.answers = { audience: "institution", participants: 40, delivery: "on_site", topics: ["design", "spss"] };
+  const r8 = base(366, "Research methods training for 40 final-year students", "custom-training", "awaiting_clarification", -4, ngozi, 45);
+  r8.answers = { organisation: "Demo Polytechnic, Department of Library Science", participants: 40, format: "onsite", goals: "Research design and SPSS basics for final-year projects." };
   r8.statusHistory = hist(["submitted", -4, null, "Ngozi Eze"], ["under_review", -3, null], ["awaiting_clarification", -2, "Asked about dates and computer lab access."]);
   r8.messages = [{ id: mockId("msg"), body: "Could you share two or three possible dates, and confirm whether participants will have computers with SPSS installed?", author: { id: staff.id, name: staffName, staff: true }, createdAt: at(-2) }];
 

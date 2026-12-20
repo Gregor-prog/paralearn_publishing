@@ -43,7 +43,7 @@ export default function Footer() {
               <h2 className="footer__label">Platform</h2>
               <ul>
                 <li><Link href="/request">Request a service</Link></li>
-                <li><Link href="/doi">DOI registration</Link></li>
+                <li><Link href="/doi">DOI advice</Link></li>
                 <li><Link href="/institutions">For institutions</Link></li>
                 <li><Link href="/portal">Client portal</Link></li>
               </ul>

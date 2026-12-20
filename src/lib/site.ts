@@ -14,7 +14,7 @@ export const DEFAULT_KEYWORDS = [
   "manuscript editing",
   "self publishing Port Harcourt",
   "Rivers State",
-  "DOI registration Nigeria",
+  "DOI advice Nigeria",
   "research support",
   "data analysis",
 ];

@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   title: "For institutions",
   description:
-    "Publishing, DOI registration, journal platforms, research support and training for universities, libraries and journals in Nigeria. Institutional accounts with one place for every project.",
+    "Publishing, DOI advice, journal platforms, research support and training for universities, libraries and journals in Nigeria. Institutional accounts with one place for every project.",
   path: "/institutions",
 });
 
@@ -25,10 +25,10 @@ const AUDIENCES = [
   {
     no: "II",
     title: "Libraries and repositories",
-    body: "DOI registration for theses, reports and datasets, researcher identifier clean-up, and metadata work that makes your collection easier to cite and find.",
+    body: "Advice on DOIs for theses, reports and datasets, help with ISBN and ISSN applications, and metadata work that makes your collection easier to cite and find.",
     links: [
-      { href: "/doi", label: "DOI registration" },
-      { href: "/services/researcher-identifiers", label: "ORCID & researcher profiles" },
+      { href: "/doi", label: "DOI advice" },
+      { href: "/services/isbn-issn-assistance", label: "ISBN & ISSN assistance" },
     ],
   },
   {
@@ -144,7 +144,7 @@ export default function InstitutionsPage() {
               stageLegend="What kind of institution?"
               stages={["University or faculty", "Library or repository", "Journal or society", "Other"]}
               needsLegend="What are you interested in?"
-              needs={["Publishing", "DOI registration", "Journal platform", "Research support", "Data analysis", "Training"]}
+              needs={["Publishing", "DOI advice", "Journal platform", "Research support", "Data analysis", "Training"]}
               messageLabel="About the project"
               messagePlaceholder="What you'd like to achieve, rough scale (number of titles, issues or participants) and any dates."
               submitLabel="Send enquiry"

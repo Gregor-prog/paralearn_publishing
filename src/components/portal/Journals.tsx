@@ -22,7 +22,7 @@ export default function Journals() {
       <AppTitle
         kicker="Client portal"
         title="Journals"
-        lede="Register a journal once. After we verify it, DOIs for its articles are quicker to order."
+        lede="Register a journal once. After we verify it, publishing and DOI-advice requests for it move faster."
         actions={
           <Link href="/portal/journals/new" className="btn btn--primary">
             Register a journal <Arrow />
@@ -67,19 +67,18 @@ export default function Journals() {
 
       <section className="panel" style={{ marginTop: 40 }} aria-labelledby="doi-orders">
         <div className="panel__head">
-          <h2 id="doi-orders">DOI orders</h2>
-          <Badge tone="muted">Coming soon</Badge>
+          <h2 id="doi-orders">DOIs for your journal</h2>
         </div>
         <p style={{ marginTop: 0, maxWidth: "60ch" }}>
-          Ordering DOIs for a verified journal directly from the portal is coming soon. Until then, request DOI registration as a
-          service and we&apos;ll handle it with you.
+          A journal registers DOIs under its own Crossref prefix, or through a sponsor. We don&apos;t register DOIs ourselves, but
+          we can help you apply, set up your metadata workflow and check each deposit.
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-          <button type="button" className="btn btn--ghost" disabled aria-describedby="doi-orders">
-            Order DOIs
-          </button>
-          <Link href="/request?service=doi-registration" className="btn btn--ink">
-            Request DOI registration <Arrow />
+          <Link href="/request?service=crossref-membership-support" className="btn btn--ink">
+            Get Crossref membership support <Arrow />
+          </Link>
+          <Link href="/doi" className="btn btn--ghost">
+            How DOIs work
           </Link>
         </div>
       </section>

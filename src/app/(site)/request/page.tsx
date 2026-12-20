@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   title: "Request a service",
   description:
-    "Send a brief for research support, data analysis, publishing, DOI registration, journal set-up or training. You'll get a written quotation before any work or payment.",
+    "Send a brief for research support, data analysis, publishing, DOI advice, journal set-up or training. You'll get a written quotation before any work or payment.",
   path: "/request",
 });
 

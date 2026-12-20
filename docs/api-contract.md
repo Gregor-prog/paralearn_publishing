@@ -148,7 +148,7 @@ interface StaffMember { id: string; reference: string; email: string; firstName:
   - Never on yourself (`SELF_CHANGE`); the last active system admin cannot be removed or suspended (`LAST_ADMIN`).
 - First admin on a new environment: `npm run admin:create -- --email … --first … --last …` on the server (prints the link; refuses if an admin exists).
 
-## DOI (stub in this release; Crossref access is not settled)
+## DOI (advice only; Parakletus has no Crossref membership, so ordering is a stub)
 - `GET /doi/quote?count=12` → `{ count, unitKobo: 500000, totalKobo, currency: "NGN" }` (public)
 - `GET /journals` / `POST /journals` `{ title, issnPrint?, issnOnline?, publisher, url, contactEmail, frequency }` → journal with `status: "pending_verification" | "verified" | "rejected"`
 - `POST /doi/orders` → `501 NOT_IMPLEMENTED` for now
