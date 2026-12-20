@@ -3,7 +3,7 @@
  * Dates are relative to the moment the demo database is first created in this browser.
  */
 import { CATALOGUE } from "@/data/catalogue";
-import { DEMO_CLIENT_EMAIL, DEMO_PASSWORD, DEMO_STAFF_EMAIL } from "./demo";
+import { DEMO_ADMIN_EMAIL, DEMO_CLIENT_EMAIL, DEMO_PASSWORD, DEMO_QA_EMAIL, DEMO_STAFF_EMAIL } from "./demo";
 import type {
   Agreement,
   Attachment,
@@ -30,10 +30,12 @@ export interface MockDb {
   journals: (Journal & { ownerId: string })[];
   payments: Record<string, string>; // paystack reference -> invoiceId
   tokens: Record<string, { userId: string; kind: "verify" | "reset" }>;
-  counters: { client: number; request: number };
+  counters: { client: number; request: number; staff: number };
+  /** Staff account state (the User type has no status). */
+  staffMeta: Record<string, { status: "active" | "suspended"; lastLoginAt: string | null }>;
 }
 
-export const MOCK_DB_VERSION = 3;
+export const MOCK_DB_VERSION = 4;
 
 
 const DAY = 86_400_000;
@@ -136,10 +138,26 @@ export function createSeed(): MockDb {
     phone: null,
     country: "Nigeria",
     emailVerified: true,
-    roles: ["consultant", "operations_manager"],
+    roles: ["consultant", "operations_manager", "finance_officer"],
     organisation: null,
     createdAt: at(-200),
   };
+  const staffUser = (id: string, reference: string, email: string, firstName: string, lastName: string, roles: User["roles"], days: number): User => ({
+    id,
+    reference,
+    email,
+    firstName,
+    lastName,
+    phone: null,
+    country: "Nigeria",
+    emailVerified: true,
+    roles,
+    organisation: null,
+    createdAt: at(days),
+  });
+  const qa = staffUser("usr_qa_demo", "PP-ST-000009", DEMO_QA_EMAIL, "Funmi", "Adeyemi", ["qa_reviewer"], -150);
+  const consultant = staffUser("usr_consultant_demo", "PP-ST-000011", "consultant@demo.parakletus.test", "Tunde", "Bello", ["consultant"], -90);
+  const admin = staffUser("usr_admin_demo", "PP-ST-000001", DEMO_ADMIN_EMAIL, "Ada", "Nwosu", ["system_admin"], -300);
 
   const amaka = { id: client.id, name: "Amaka Obi", email: client.email };
   const ngozi = { id: client2.id, name: "Ngozi Eze", email: client2.email };
@@ -383,14 +401,15 @@ export function createSeed(): MockDb {
 
   return {
     version: MOCK_DB_VERSION,
-    users: [client, client2, staff],
-    passwords: { [client.id]: DEMO_PASSWORD, [client2.id]: DEMO_PASSWORD, [staff.id]: DEMO_PASSWORD },
+    users: [client, client2, staff, qa, consultant, admin],
+    passwords: Object.fromEntries([client, client2, staff, qa, consultant, admin].map((u) => [u.id, DEMO_PASSWORD])),
     requests: [r1, r2, r3, r4, r5, r6, r7, r8],
     agreementContent,
     attachmentOwners: Object.fromEntries([r1, r2, r3, r4, r5, r6, r7, r8].flatMap((r) => r.attachments.map((a) => [a.id, r.id]))),
     journals,
     payments: {},
     tokens: {},
-    counters: { client: 131, request: 374 },
+    counters: { client: 131, request: 374, staff: 11 },
+    staffMeta: Object.fromEntries([staff, qa, consultant, admin].map((u) => [u.id, { status: "active" as const, lastLoginAt: at(-1) }])),
   };
 }

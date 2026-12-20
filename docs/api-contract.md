@@ -82,6 +82,7 @@ interface RequestDetail extends RequestSummary {
   attachments: Attachment[]; quotations: Quotation[]; agreement: Agreement | null;
   invoices: Invoice[]; milestones: Milestone[]; messages: Message[];
   allowedStatuses?: RequestStatus[];   // staff viewers only: the moves this user may make now (roles + assignments)
+  assignments?: Assignment[];          // staff viewers only: active assignments
 }
 interface Attachment { id: string; fileName: string; sizeBytes: number; contentType: string;
   scanStatus: "pending" | "clean" | "infected" | "skipped"; uploadedBy: string; createdAt: string;
@@ -98,6 +99,8 @@ interface Milestone { id: string; title: string; weight: number; dueDate: string
 - `GET /attachments/:id/download` → file stream (only when scanStatus is clean or skipped)
 - `POST /requests/:id/messages` `{ body }` → `Message`
 - Staff only: `POST /requests/:id/status` `{ status, note? }` → `RequestDetail` (server checks allowed transitions; cannot skip payment/agreement/QA gates)
+- Operations manager: `POST /requests/:id/assignments` `{ userId, role: "consultant" | "publishing_specialist" | "qa_reviewer" }` → `Assignment` (the user must hold that role; `ALREADY_ASSIGNED`, `INVALID_ASSIGNEE`) ; `DELETE /assignments/:id` → 204
+  `interface Assignment { id; requestId; user: { id; name; email }; role; assignedAt }`. Only an assigned `qa_reviewer` who is not also the consultant can pass or return QA.
 - Staff only: `POST /requests/:id/milestones` `{ milestones: { title, weight, dueDate? }[] }` → `Milestone[]` (weights sum to 100; refused with `MILESTONES_STARTED` once any milestone has started) ; `PATCH /milestones/:id` `{ status }` → `Milestone`
 
 ## Quotations, agreements, invoices, payments
@@ -118,6 +121,7 @@ interface Invoice { id: string; reference: string; status: "draft" | "issued" | 
 - Client: `POST /agreements/:id/sign` `{ fullName, acceptTerms: true }` → `Agreement` (records user, time, IP, user agent, version, SHA-256 of content; creates the first instalment invoice; request → `awaiting_payment`)
 - `GET /invoices` (client: own; finance: all) → paged `Invoice & { request: { id, reference, title } }`
 - `GET /invoices/:id` → `Invoice`
+- Finance: `POST /requests/:id/invoices/next` → `Invoice` (raises the next instalment of the signed agreement's plan; `PLAN_COMPLETE` when all are invoiced)
 - Client: `POST /invoices/:id/pay` → `{ authorizationUrl, reference }` (server creates the Paystack transaction; frontend redirects)
 - `GET /payments/verify?reference=` → `{ status: "success" | "pending" | "failed", invoice: Invoice }` (the callback page shows this; it never trusts the redirect alone)
 - `POST /webhooks/paystack` (Paystack only; HMAC-SHA512 `x-paystack-signature` over the raw body; idempotent on reference; checks amount and currency)
@@ -129,6 +133,20 @@ interface Invoice { id: string; reference: string; status: "draft" | "issued" | 
 ## Staff overview
 - `GET /admin/overview` → `{ requestsByStatus: Record<RequestStatus, number>, awaitingReview: number, awaitingPayment: number, overdueMilestones: number, invoicedKobo: number, collectedKobo: number }`
 - `GET /admin/clients?q=` → paged `User` (staff with CRM access)
+
+## Staff accounts (Team)
+```ts
+interface StaffMember { id: string; reference: string; email: string; firstName: string; lastName: string; name: string;
+  roles: Role[]; status: "invited" | "active" | "suspended"; lastLoginAt: string | null; createdAt: string; }
+```
+- `GET /admin/staff?role=&q=&includeSuspended=` → `StaffMember[]` (system_admin, operations_manager, executive, auditor; active only unless includeSuspended)
+- System admin only:
+  - `POST /admin/staff` `{ email, firstName, lastName, roles }` → `StaffMember` (emails a one-time link to `/reset-password?token=…&invite=1`, valid 72 h; `EMAIL_IN_USE`)
+  - `PUT /admin/staff/:id/roles` `{ roles }` → `StaffMember` (staff roles only; ends assignments under removed roles)
+  - `POST /admin/staff/:id/suspend` | `/reactivate` → `StaffMember` (suspending signs them out and ends their assignments)
+  - `POST /admin/staff/:id/invite` → 204 (resend the invitation)
+  - Never on yourself (`SELF_CHANGE`); the last active system admin cannot be removed or suspended (`LAST_ADMIN`).
+- First admin on a new environment: `npm run admin:create -- --email … --first … --last …` on the server (prints the link; refuses if an admin exists).
 
 ## DOI (stub in this release; Crossref access is not settled)
 - `GET /doi/quote?count=12` → `{ count, unitKobo: 500000, totalKobo, currency: "NGN" }` (public)

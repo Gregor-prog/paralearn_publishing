@@ -8,11 +8,12 @@ import { MockBanner } from "@/components/ui/MockBanner";
 import { Loading } from "@/components/ui/bits";
 import { Arrow } from "@/components/ui/Arrow";
 import { isStaff } from "@/lib/status";
+import type { Role } from "@/lib/api/types";
 import { SessionProvider, useSession } from "./Session";
 
 type Area = "client" | "staff";
 
-const TABS: Record<Area, { href: string; label: string; exact?: boolean }[]> = {
+const TABS: Record<Area, { href: string; label: string; exact?: boolean; roles?: Role[] }[]> = {
   client: [
     { href: "/portal", label: "Dashboard", exact: true },
     { href: "/portal/requests", label: "Requests" },
@@ -24,6 +25,7 @@ const TABS: Record<Area, { href: string; label: string; exact?: boolean }[]> = {
     { href: "/staff", label: "Overview", exact: true },
     { href: "/staff/requests", label: "Requests" },
     { href: "/staff/clients", label: "Clients" },
+    { href: "/staff/team", label: "Team", roles: ["system_admin"] },
   ],
 };
 
@@ -67,7 +69,7 @@ function Header({ area }: { area: Area }) {
         </div>
         <nav aria-label={area === "staff" ? "Staff desk" : "Client portal"}>
           <ul className="app-tabs">
-            {TABS[area].map((t) => {
+            {TABS[area].filter((t) => !t.roles || t.roles.some((r) => user?.roles.includes(r))).map((t) => {
               const active = t.exact ? pathname === t.href : pathname === t.href || pathname.startsWith(`${t.href}/`);
               return (
                 <li key={t.href}>

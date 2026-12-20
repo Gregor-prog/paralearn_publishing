@@ -9,7 +9,7 @@ import { api } from "@/lib/api/endpoints";
 import { ApiError, MOCK_MODE, errorMessage } from "@/lib/api/client";
 import { isStaff } from "@/lib/status";
 import { EMAIL_RE, safeNext } from "@/lib/nav";
-import { DEMO_CLIENT_EMAIL, DEMO_PASSWORD, DEMO_STAFF_EMAIL } from "@/lib/api/mock/demo";
+import { DEMO_ADMIN_EMAIL, DEMO_CLIENT_EMAIL, DEMO_PASSWORD, DEMO_QA_EMAIL, DEMO_STAFF_EMAIL } from "@/lib/api/mock/demo";
 
 export default function LoginForm() {
   const params = useSearchParams();
@@ -44,8 +44,8 @@ export default function LoginForm() {
     }
   };
 
-  const fillDemo = (who: "client" | "staff") => {
-    setEmail(who === "client" ? DEMO_CLIENT_EMAIL : DEMO_STAFF_EMAIL);
+  const fillDemo = (who: "client" | "staff" | "qa" | "admin") => {
+    setEmail({ client: DEMO_CLIENT_EMAIL, staff: DEMO_STAFF_EMAIL, qa: DEMO_QA_EMAIL, admin: DEMO_ADMIN_EMAIL }[who]);
     setPassword(DEMO_PASSWORD);
     setError(null);
   };
@@ -102,6 +102,12 @@ export default function LoginForm() {
             </button>
             <button type="button" className="btn btn--ghost" onClick={() => fillDemo("staff")}>
               Use demo staff
+            </button>
+            <button type="button" className="btn btn--ghost" onClick={() => fillDemo("qa")}>
+              Use demo QA reviewer
+            </button>
+            <button type="button" className="btn btn--ghost" onClick={() => fillDemo("admin")}>
+              Use demo admin
             </button>
           </div>
         </div>

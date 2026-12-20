@@ -15,7 +15,9 @@ import { api } from "@/lib/api/endpoints";
 import type { RequestStatus } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 import { useApi } from "@/lib/useApi";
+import AssignmentsPanel from "./AssignmentsPanel";
 import MilestonesEditor from "./MilestonesEditor";
+import NextInstalment from "./NextInstalment";
 import QuotationEditor from "./QuotationEditor";
 import StatusChanger from "./StatusChanger";
 
@@ -44,6 +46,8 @@ export default function StaffRequestDetail({ id }: { id: string }) {
 
   const latestQuote = [...r.quotations].sort((a, b) => b.version - a.version)[0];
   const canQuote = QUOTABLE.includes(r.status);
+  const isOps = user.roles.includes("operations_manager");
+  const isFinance = user.roles.includes("finance_officer");
 
   return (
     <div className="wrap">
@@ -66,6 +70,15 @@ export default function StaffRequestDetail({ id }: { id: string }) {
             </div>
             <StatusChanger key={r.status} detail={r} onChanged={setData} />
           </section>
+
+          {r.status !== "draft" && (
+            <section className="panel" aria-labelledby="s-team">
+              <div className="panel__head">
+                <h2 id="s-team">Team</h2>
+              </div>
+              <AssignmentsPanel detail={r} canManage={isOps} onChanged={() => void reload()} />
+            </section>
+          )}
 
           <section className="panel" aria-labelledby="s-quote">
             <div className="panel__head">
@@ -151,6 +164,7 @@ export default function StaffRequestDetail({ id }: { id: string }) {
               <h2 id="s-invoices">Invoices</h2>
             </div>
             <Invoices invoices={r.invoices} canPay={false} />
+            {isFinance && <NextInstalment detail={r} onIssued={() => void reload()} />}
           </section>
         </div>
 

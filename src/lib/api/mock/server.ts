@@ -6,7 +6,8 @@
 import { CATALOGUE, DOI_UNIT_KOBO } from "@/data/catalogue";
 import { PLACEHOLDER_POLICIES, POLICY_KEYS } from "@/data/policies";
 import { allowedNextStatuses, isStaff, splitByPlan } from "@/lib/status";
-import type { Attachment, Invoice, Journal, Paged, PolicyKey, Quotation, RequestDetail, RequestStatus, RequestSummary, User } from "../types";
+import type { Assignment, Attachment, Invoice, Journal, Paged, PolicyKey, Quotation, RequestDetail, RequestStatus, RequestSummary, StaffMember, User } from "../types";
+import { DEMO_PASSWORD } from "./demo";
 import { agreementText, createSeed, fakeHash, MOCK_DB_VERSION, mockId, type MockDb } from "./fixtures";
 
 const DB_KEY = "pp_mock_db";
@@ -159,6 +160,83 @@ function nextRef(kind: "request" | "client"): string {
   return kind === "client" ? `PP-CL-${n}` : `PP-${new Date().getFullYear()}-${n}`;
 }
 
+// ---------- staff, assignments, QA rule (mirrors the backend) ----------
+
+const has = (u: User, ...roles: User["roles"]) => roles.some((r) => u.roles.includes(r));
+const STAFF_ROLE_KEYS: User["roles"] = ["cx_officer", "operations_manager", "finance_officer", "consultant", "qa_reviewer", "publishing_specialist", "legal_officer", "executive", "auditor", "system_admin"];
+
+function activeAssignments(r: RequestDetail) {
+  return (r.assignments ??= []);
+}
+
+/** The moves this staff user may make: the status graph, with QA passed/returned only by an independent assigned reviewer. */
+function movesFor(r: RequestDetail, user: User): RequestStatus[] {
+  if (!isStaff(user) || has(user, "executive", "auditor") || (user.roles.length === 1 && has(user, "system_admin"))) return [];
+  const mine = activeAssignments(r).filter((a) => a.user.id === user.id).map((a) => a.role);
+  const independentQa = mine.includes("qa_reviewer") && has(user, "qa_reviewer") && !mine.includes("consultant") && !mine.includes("publishing_specialist");
+  return allowedNextStatuses(r.status, r.statusHistory).filter((s) => {
+    if (r.status === "quality_review" && (s === "awaiting_feedback" || s === "revision_in_progress")) return independentQa;
+    return has(user, "operations_manager", "cx_officer") || mine.length > 0;
+  });
+}
+
+/** What a viewer gets back: staff see assignments and their allowed moves; clients see neither. */
+function view(r: RequestDetail, user: User): RequestDetail {
+  if (!isStaff(user)) {
+    const { assignments: _a, allowedStatuses: _s, ...rest } = r;
+    return rest;
+  }
+  return { ...r, assignments: activeAssignments(r), allowedStatuses: movesFor(r, user) };
+}
+
+function staffMember(u: User): StaffMember {
+  const meta = load().staffMeta[u.id] ?? { status: "active", lastLoginAt: null };
+  return {
+    id: u.id,
+    reference: u.reference,
+    email: u.email,
+    firstName: u.firstName,
+    lastName: u.lastName,
+    name: nameOf(u),
+    roles: u.roles,
+    status: meta.status === "suspended" ? "suspended" : meta.lastLoginAt ? "active" : "invited",
+    lastLoginAt: meta.lastLoginAt,
+    createdAt: u.createdAt,
+  };
+}
+
+function requireAdmin(): User {
+  const user = requireStaff();
+  if (!has(user, "system_admin")) throw new HttpError(403, "Only a system admin can do that.", "FORBIDDEN");
+  return user;
+}
+
+function findStaff(id: string, actor: User): User {
+  if (id === actor.id) throw new HttpError(403, "You cannot change your own account here", "SELF_CHANGE");
+  const u = load().users.find((x) => x.id === id && isStaff(x));
+  if (!u) throw new HttpError(404, "Staff member not found.", "NOT_FOUND");
+  return u;
+}
+
+function assertAnotherAdmin(exceptId: string) {
+  const d = load();
+  const others = d.users.filter((u) => u.id !== exceptId && u.roles.includes("system_admin") && d.staffMeta[u.id]?.status !== "suspended");
+  if (!others.length) throw new HttpError(409, "There must always be at least one active system admin", "LAST_ADMIN");
+}
+
+function endAssignments(userId: string, roles?: string[]) {
+  for (const r of load().requests) {
+    if (r.assignments) r.assignments = r.assignments.filter((a) => a.user.id !== userId || (roles ? !roles.includes(a.role) : false));
+  }
+}
+
+function checkStaffRoles(roles: unknown): User["roles"] {
+  const list = Array.isArray(roles) ? [...new Set(roles as User["roles"])] : [];
+  if (!list.length) throw new HttpError(400, "Choose at least one role", "VALIDATION_ERROR");
+  if (list.some((r) => !STAFF_ROLE_KEYS.includes(r))) throw new HttpError(400, "Not a staff role", "VALIDATION_ERROR");
+  return list;
+}
+
 // ---------- routes ----------
 
 type Handler = (ctx: { url: URL; params: string[]; body: unknown; method: string }) => Response | Promise<Response>;
@@ -175,6 +253,10 @@ route("POST", "/auth/login", ({ body: b }) => {
   const user = d.users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
   if (!user || d.passwords[user.id] !== password) throw new HttpError(401, "That email and password don't match an account.", "INVALID_CREDENTIALS");
   if (!user.emailVerified) throw new HttpError(403, "Please verify your email address before signing in.", "EMAIL_NOT_VERIFIED");
+  const meta = d.staffMeta[user.id];
+  if (meta?.status === "suspended") throw new HttpError(403, "This account is suspended", "ACCOUNT_SUSPENDED");
+  if (meta) meta.lastLoginAt = now();
+  save();
   setSession(user);
   return json(200, { user });
 });
@@ -327,10 +409,11 @@ route("POST", "/requests", ({ body: b }) => {
 });
 
 route("GET", "/requests/:id", ({ params }) => {
-  const r = findRequest(params[0], requireUser());
+  const user = requireUser();
+  const r = findRequest(params[0], user);
   settleScans(r);
   save();
-  return json(200, r);
+  return json(200, view(r, user));
 });
 
 route("PATCH", "/requests/:id", ({ params, body: b }) => {
@@ -415,9 +498,10 @@ route("POST", "/requests/:id/status", ({ params, body: b }) => {
   if (!status || !allowedNextStatuses(r.status, r.statusHistory).includes(status)) {
     throw new HttpError(409, `Can't move from ${r.status} to ${status}.`, "INVALID_TRANSITION");
   }
+  if (!movesFor(r, user).includes(status)) throw new HttpError(403, `You cannot move this request to ${status}`, "FORBIDDEN_TRANSITION");
   setStatus(r, status, nameOf(user), note?.trim() || null);
   save();
-  return json(200, r);
+  return json(200, view(r, user));
 });
 
 route("POST", "/requests/:id/milestones", ({ params, body: b }) => {
@@ -719,6 +803,143 @@ route("POST", "/journals", ({ body: b }) => {
 });
 
 // ---------- transport ----------
+
+// Staff accounts (Team)
+route("GET", "/admin/staff", ({ url }) => {
+  const user = requireStaff();
+  if (!has(user, "system_admin", "operations_manager", "executive", "auditor")) throw new HttpError(403, "Forbidden.", "FORBIDDEN");
+  const d = load();
+  const role = url.searchParams.get("role") as User["roles"][number] | null;
+  const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+  const withSuspended = url.searchParams.get("includeSuspended") === "true";
+  const list = d.users
+    .filter((u) => isStaff(u))
+    .filter((u) => !role || u.roles.includes(role))
+    .filter((u) => withSuspended || d.staffMeta[u.id]?.status !== "suspended")
+    .filter((u) => !q || `${u.email} ${u.firstName} ${u.lastName}`.toLowerCase().includes(q))
+    .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  return json(200, list.map(staffMember));
+});
+
+route("POST", "/admin/staff", ({ body: b }) => {
+  requireAdmin();
+  const d = load();
+  const { email = "", firstName = "", lastName = "", roles } = body<{ email?: string; firstName?: string; lastName?: string; roles?: unknown }>(b);
+  const list = checkStaffRoles(roles);
+  const clean = email.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean) || !firstName.trim() || !lastName.trim()) throw new HttpError(400, "Name and a valid email are required", "VALIDATION_ERROR");
+  if (d.users.some((u) => u.email.toLowerCase() === clean)) throw new HttpError(409, "An account with that email already exists", "EMAIL_IN_USE");
+  d.counters.staff += 1;
+  const u: User = {
+    id: mockId("usr"),
+    reference: `PP-ST-${String(d.counters.staff).padStart(6, "0")}`,
+    email: clean,
+    firstName: firstName.trim(),
+    lastName: lastName.trim(),
+    phone: null,
+    country: null,
+    emailVerified: true,
+    roles: list,
+    organisation: null,
+    createdAt: now(),
+  };
+  d.users.push(u);
+  d.passwords[u.id] = DEMO_PASSWORD; // demo only: invited staff sign in with the demo password
+  d.staffMeta[u.id] = { status: "active", lastLoginAt: null };
+  save();
+  return json(201, staffMember(u));
+});
+
+route("PUT", "/admin/staff/:id/roles", ({ params, body: b }) => {
+  const actor = requireAdmin();
+  const u = findStaff(params[0], actor);
+  const roles = checkStaffRoles(body<{ roles?: unknown }>(b).roles);
+  if (u.roles.includes("system_admin") && !roles.includes("system_admin")) assertAnotherAdmin(u.id);
+  endAssignments(u.id, u.roles.filter((r) => !roles.includes(r)));
+  u.roles = roles;
+  save();
+  return json(200, staffMember(u));
+});
+
+route("POST", "/admin/staff/:id/suspend", ({ params }) => {
+  const actor = requireAdmin();
+  const u = findStaff(params[0], actor);
+  if (u.roles.includes("system_admin")) assertAnotherAdmin(u.id);
+  const d = load();
+  d.staffMeta[u.id] = { ...(d.staffMeta[u.id] ?? { lastLoginAt: null }), status: "suspended" };
+  endAssignments(u.id);
+  save();
+  return json(200, staffMember(u));
+});
+
+route("POST", "/admin/staff/:id/reactivate", ({ params }) => {
+  const actor = requireAdmin();
+  const u = findStaff(params[0], actor);
+  const d = load();
+  d.staffMeta[u.id] = { ...(d.staffMeta[u.id] ?? { lastLoginAt: null }), status: "active" };
+  save();
+  return json(200, staffMember(u));
+});
+
+route("POST", "/admin/staff/:id/invite", ({ params }) => {
+  findStaff(params[0], requireAdmin());
+  return json(204);
+});
+
+// Assignments and instalments
+route("POST", "/requests/:id/assignments", ({ params, body: b }) => {
+  const user = requireStaff();
+  if (!has(user, "operations_manager")) throw new HttpError(403, "Only an operations manager can assign.", "FORBIDDEN");
+  const r = findRequest(params[0], user);
+  if (r.status === "draft" || r.status === "cancelled") throw new HttpError(409, "This request cannot be assigned", "NOT_ASSIGNABLE");
+  const { userId, role } = body<{ userId?: string; role?: Assignment["role"] }>(b);
+  const target = load().users.find((u) => u.id === userId);
+  if (!target || !role || !target.roles.includes(role) || load().staffMeta[target.id]?.status === "suspended") {
+    throw new HttpError(400, `That user does not hold the ${role} role`, "INVALID_ASSIGNEE");
+  }
+  const list = activeAssignments(r);
+  if (list.some((a) => a.user.id === target.id && a.role === role)) throw new HttpError(409, "Already assigned", "ALREADY_ASSIGNED");
+  const a: Assignment = { id: mockId("asg"), requestId: r.id, user: { id: target.id, name: nameOf(target), email: target.email }, role, assignedAt: now() };
+  list.push(a);
+  save();
+  return json(201, a);
+});
+
+route("DELETE", "/assignments/:id", ({ params }) => {
+  const user = requireStaff();
+  if (!has(user, "operations_manager")) throw new HttpError(403, "Only an operations manager can unassign.", "FORBIDDEN");
+  const r = load().requests.find((x) => x.assignments?.some((a) => a.id === params[0]));
+  if (!r) throw new HttpError(404, "Assignment not found.", "NOT_FOUND");
+  r.assignments = r.assignments!.filter((a) => a.id !== params[0]);
+  save();
+  return json(204);
+});
+
+route("POST", "/requests/:id/invoices/next", ({ params }) => {
+  const user = requireStaff();
+  if (!has(user, "finance_officer")) throw new HttpError(403, "Only finance can issue invoices.", "FORBIDDEN");
+  const r = findRequest(params[0], user);
+  const q = r.quotations.find((x) => x.status === "accepted");
+  if (!r.agreement || r.agreement.status === "pending_signature" || !q) throw new HttpError(409, "There is no signed agreement for this request", "NO_AGREEMENT");
+  const steps = splitByPlan(q.totalKobo, q.paymentPlan);
+  const index = r.invoices.filter((i) => i.status !== "void").length;
+  const step = steps[index];
+  if (!step) throw new HttpError(409, "Every instalment of this plan has already been invoiced", "PLAN_COMPLETE");
+  const invoice: Invoice = {
+    id: mockId("inv"),
+    reference: `${r.reference.replace("PP-", "PP-INV-")}-${index + 1}`,
+    status: "issued",
+    label: `${step.label} (${step.percent}%) — instalment ${index + 1} of ${steps.length}`,
+    amountKobo: step.amountKobo,
+    paidKobo: 0,
+    currency: "NGN",
+    dueDate: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+    issuedAt: now(),
+  };
+  r.invoices.push(invoice);
+  save();
+  return json(201, invoice);
+});
 
 export async function mockFetch(method: string, rawUrl: string, payload: unknown, signal?: AbortSignal): Promise<Response> {
   const url = new URL(rawUrl, "http://mock.local");

@@ -187,6 +187,34 @@ export interface RequestDetail extends RequestSummary {
   messages: Message[];
   /** Staff viewers only: the status moves this user may make right now (roles and assignments applied). */
   allowedStatuses?: RequestStatus[];
+  /** Staff viewers only: who is working on the request. */
+  assignments?: Assignment[];
+}
+
+// ---------- Staff (Team) ----------
+
+export type AssignmentRole = "consultant" | "publishing_specialist" | "qa_reviewer";
+
+export interface Assignment {
+  id: string;
+  requestId: string;
+  user: { id: string; name: string; email: string };
+  role: AssignmentRole;
+  assignedAt: string;
+}
+
+export interface StaffMember {
+  id: string;
+  reference: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  name: string;
+  roles: Role[];
+  /** invited = has not used the invitation yet. */
+  status: "invited" | "active" | "suspended";
+  lastLoginAt: string | null;
+  createdAt: string;
 }
 
 export interface Declarations {

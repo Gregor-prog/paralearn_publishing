@@ -9,7 +9,10 @@ import { api } from "@/lib/api/endpoints";
 import { errorMessage } from "@/lib/api/client";
 
 export default function ResetPassword() {
-  const token = useSearchParams().get("token") ?? "";
+  const params = useSearchParams();
+  const token = params.get("token") ?? "";
+  // Staff invitations reuse the reset flow: same one-time token, friendlier words.
+  const invite = params.get("invite") === "1";
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [touched, setTouched] = useState(false);
@@ -41,7 +44,7 @@ export default function ResetPassword() {
     setBusy(true);
     try {
       await api.auth.resetPassword(token, password);
-      window.location.assign("/login?reset=1");
+      window.location.assign(invite ? "/login?reset=1&next=%2Fstaff" : "/login?reset=1");
     } catch (err) {
       setBusy(false);
       setError(errorMessage(err));
@@ -50,18 +53,25 @@ export default function ResetPassword() {
 
   return (
     <>
-      <h1>Choose a new password</h1>
-      <p className="muted">You&apos;ll be signed out on other devices.</p>
+      <h1>{invite ? "Welcome to the staff desk" : "Choose a new password"}</h1>
+      <p className="muted">{invite ? "Choose a password to finish setting up your Parakletus account. Then sign in with your email and this password." : "You'll be signed out on other devices."}</p>
       <form className="auth__form" onSubmit={submit} noValidate>
         <PasswordField label="New password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={pwErr} help="At least 10 characters." />
         <PasswordField label="Confirm new password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} error={confirmErr} />
         {error && (
           <div className="form-note form-note--error" role="alert" style={{ display: "block" }}>
-            {error} <Link href="/forgot-password" className="text-link">Get a new link</Link>
+            {error}{" "}
+            {invite ? (
+              "Invitation links work once and expire after 72 hours. Ask your system admin to resend it."
+            ) : (
+              <Link href="/forgot-password" className="text-link">
+                Get a new link
+              </Link>
+            )}
           </div>
         )}
         <button type="submit" className="btn btn--primary" disabled={busy}>
-          {busy ? "Saving…" : "Save new password"} {!busy && <Arrow />}
+          {busy ? "Saving…" : invite ? "Set password" : "Save new password"} {!busy && <Arrow />}
         </button>
       </form>
     </>

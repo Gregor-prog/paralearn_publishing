@@ -1,6 +1,8 @@
 import { apiFetch } from "./client";
 import type {
   AdminOverview,
+  Assignment,
+  AssignmentRole,
   Agreement,
   AgreementWithContent,
   Attachment,
@@ -21,10 +23,12 @@ import type {
   QuotationItem,
   RegisterInput,
   RequestDetail,
+  Role,
   RequestStatus,
   RequestSummary,
   Service,
   ServiceWithForm,
+  StaffMember,
   User,
 } from "./types";
 
@@ -54,6 +58,10 @@ export const api = {
     list: (q: { status?: RequestStatus | ""; q?: string; page?: number; pageSize?: number } = {}) =>
       apiFetch<Paged<RequestSummary>>("/requests", { query: q }),
     get: (id: string) => apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}`),
+    assign: (id: string, input: { userId: string; role: AssignmentRole }) =>
+      apiFetch<Assignment>(`/requests/${encodeURIComponent(id)}/assignments`, { method: "POST", body: input }),
+    unassign: (assignmentId: string) => apiFetch<void>(`/assignments/${encodeURIComponent(assignmentId)}`, { method: "DELETE" }),
+    nextInvoice: (id: string) => apiFetch<Invoice>(`/requests/${encodeURIComponent(id)}/invoices/next`, { method: "POST" }),
     create: (input: CreateRequestInput) => apiFetch<RequestDetail>("/requests", { method: "POST", body: input }),
     update: (id: string, patch: { title?: string; answers?: Record<string, unknown>; deadline?: string | null }) =>
       apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}`, { method: "PATCH", body: patch }),
@@ -115,6 +123,16 @@ export const api = {
   admin: {
     overview: () => apiFetch<AdminOverview>("/admin/overview"),
     clients: (q: { q?: string; page?: number; pageSize?: number } = {}) => apiFetch<Paged<User>>("/admin/clients", { query: q }),
+  },
+
+  staff: {
+    list: (q: { role?: Role; q?: string; includeSuspended?: boolean } = {}) => apiFetch<StaffMember[]>("/admin/staff", { query: q }),
+    invite: (input: { email: string; firstName: string; lastName: string; roles: Role[] }) =>
+      apiFetch<StaffMember>("/admin/staff", { method: "POST", body: input }),
+    setRoles: (id: string, roles: Role[]) => apiFetch<StaffMember>(`/admin/staff/${encodeURIComponent(id)}/roles`, { method: "PUT", body: { roles } }),
+    suspend: (id: string) => apiFetch<StaffMember>(`/admin/staff/${encodeURIComponent(id)}/suspend`, { method: "POST" }),
+    reactivate: (id: string) => apiFetch<StaffMember>(`/admin/staff/${encodeURIComponent(id)}/reactivate`, { method: "POST" }),
+    resendInvite: (id: string) => apiFetch<void>(`/admin/staff/${encodeURIComponent(id)}/invite`, { method: "POST" }),
   },
 
   doi: {
