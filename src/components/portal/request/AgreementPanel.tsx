@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { Badge, Loading } from "@/components/ui/bits";
+import { Markdown } from "@/components/ui/Markdown";
 import { api } from "@/lib/api/endpoints";
 import { errorMessage } from "@/lib/api/client";
 import type { Agreement, AgreementWithContent } from "@/lib/api/types";
@@ -98,9 +99,10 @@ export default function AgreementPanel({ agreement, canSign, onChanged }: { agre
               tabIndex={0}
               role="document"
               aria-label="Agreement text"
-              style={{ maxHeight: 420, overflow: "auto", padding: "20px 22px", border: "1px solid var(--rule)", borderRadius: 6, background: "oklch(99.6% 0.004 75)", fontFamily: "var(--font-display)", fontSize: "0.9875rem", lineHeight: 1.65, whiteSpace: "pre-wrap" }}
+              className="prose prose--policy"
+              style={{ maxHeight: 420, overflow: "auto", padding: "20px 22px", border: "1px solid var(--rule)", borderRadius: 6, background: "oklch(99.6% 0.004 75)", fontSize: "0.9875rem" }}
             >
-              {doc.content}
+              <Markdown source={doc.content} />
             </div>
           ) : null}
         </div>

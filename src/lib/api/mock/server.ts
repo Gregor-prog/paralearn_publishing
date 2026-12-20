@@ -429,15 +429,16 @@ route("POST", "/requests/:id/milestones", ({ params, body: b }) => {
     throw new HttpError(400, "Every milestone needs a title and a whole-number weight above zero.", "VALIDATION_FAILED");
   }
   if (milestones.reduce((s, m) => s + m.weight, 0) !== 100) throw new HttpError(400, "Milestone weights must add up to 100.", "WEIGHTS_NOT_100");
-  const prev = r.milestones;
-  r.milestones = milestones.map((m) => {
-    const same = prev.find((p) => p.title === m.title.trim());
-    return { id: same?.id ?? mockId("ms"), title: m.title.trim(), weight: m.weight, dueDate: m.dueDate ?? null, status: same?.status ?? "pending" };
-  });
+  // Same rule as the backend: once any milestone has started, the plan is fixed.
+  if (r.milestones.some((m) => m.status !== "pending")) {
+    throw new HttpError(409, "Milestones already started cannot be re-planned", "MILESTONES_STARTED");
+  }
+  r.milestones = milestones.map((m) => ({ id: mockId("ms"), title: m.title.trim(), weight: m.weight, dueDate: m.dueDate ?? null, status: "pending" as const }));
   recomputeProgress(r);
   r.updatedAt = now();
   save();
-  return json(200, r);
+  // Like the backend, return only the milestones.
+  return json(200, r.milestones);
 });
 
 route("PATCH", "/milestones/:id", ({ params, body: b }) => {

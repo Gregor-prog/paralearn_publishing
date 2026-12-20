@@ -16,7 +16,9 @@ const GATES: Partial<Record<RequestStatus, string>> = {
 
 export default function StatusChanger({ detail, onChanged }: { detail: RequestDetail; onChanged: (r: RequestDetail) => void }) {
   const id = useId();
-  const options = allowedNextStatuses(detail.status, detail.statusHistory);
+  // Prefer the server's list (it knows this user's roles and assignments); fall back to the status graph.
+  const graph = allowedNextStatuses(detail.status, detail.statusHistory);
+  const options = detail.allowedStatuses ? graph.filter((s) => detail.allowedStatuses!.includes(s)) : graph;
   const [status, setStatus] = useState<RequestStatus | "">("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,7 +55,13 @@ export default function StatusChanger({ detail, onChanged }: { detail: RequestDe
         Currently <strong>{STATUS[detail.status].staffLabel}</strong>. {GATES[detail.status] ?? ""}
       </p>
       {options.length === 0 ? (
-        <p className="muted" style={{ margin: 0 }}>No manual changes are available from this status.</p>
+        <p className="muted" style={{ margin: 0 }}>
+          {graph.length
+            ? detail.status === "quality_review"
+              ? "Waiting for the assigned QA reviewer. Only they can pass this work or send it back."
+              : "You can't change this status. The next step needs a different role or an assignment on this request."
+            : "No manual changes are available from this status."}
+        </p>
       ) : (
         <>
           <fieldset className="chips">

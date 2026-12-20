@@ -185,6 +185,8 @@ export interface RequestDetail extends RequestSummary {
   invoices: Invoice[];
   milestones: Milestone[];
   messages: Message[];
+  /** Staff viewers only: the status moves this user may make right now (roles and assignments applied). */
+  allowedStatuses?: RequestStatus[];
 }
 
 export interface Declarations {

@@ -44,11 +44,12 @@ export default function MilestonesEditor({ detail, onChanged }: { detail: Reques
     if (sum !== 100) return setError(`Weights add up to ${sum}. They must total exactly 100.`);
     setBusy("save");
     try {
-      const r = await api.requests.setMilestones(
+      await api.requests.setMilestones(
         detail.id,
         rows.map((row, i) => ({ title: row.title.trim(), weight: weights[i], dueDate: row.due ? lagosDateToIso(row.due) : undefined })),
       );
-      onChanged(r);
+      // The endpoint returns only the new milestones; reload the request so progress and status stay in sync.
+      onChanged(await api.requests.get(detail.id));
       setSaved(true);
     } catch (err) {
       setError(errorMessage(err));

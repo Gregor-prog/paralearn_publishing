@@ -11,6 +11,7 @@ import type {
   Journal,
   JournalInput,
   Message,
+  Milestone,
   Paged,
   PaymentPlanItem,
   PaymentVerification,
@@ -69,7 +70,7 @@ export const api = {
     setStatus: (id: string, status: RequestStatus, note?: string) =>
       apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}/status`, { method: "POST", body: { status, note } }),
     setMilestones: (id: string, milestones: { title: string; weight: number; dueDate?: string }[]) =>
-      apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}/milestones`, { method: "POST", body: { milestones } }),
+      apiFetch<Milestone[]>(`/requests/${encodeURIComponent(id)}/milestones`, { method: "POST", body: { milestones } }),
     createQuotation: (
       id: string,
       input: { items: QuotationItem[]; paymentPlan: PaymentPlanItem[]; validUntil: string; notes?: string },

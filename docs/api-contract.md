@@ -81,6 +81,7 @@ interface RequestDetail extends RequestSummary {
   statusHistory: { status: RequestStatus; note: string | null; at: string; by: string }[];
   attachments: Attachment[]; quotations: Quotation[]; agreement: Agreement | null;
   invoices: Invoice[]; milestones: Milestone[]; messages: Message[];
+  allowedStatuses?: RequestStatus[];   // staff viewers only: the moves this user may make now (roles + assignments)
 }
 interface Attachment { id: string; fileName: string; sizeBytes: number; contentType: string;
   scanStatus: "pending" | "clean" | "infected" | "skipped"; uploadedBy: string; createdAt: string;
@@ -89,7 +90,7 @@ interface Message { id: string; body: string; author: { id: string; name: string
 interface Milestone { id: string; title: string; weight: number; dueDate: string | null; status: "pending" | "in_progress" | "done" }
 ```
 - `POST /requests` `{ serviceSlug, title, answers, deadline?, declarations: { privacy: true, terms: true, authority: true, integrity: true }, marketingOptIn?: boolean, submit: boolean }` → `RequestDetail` (status `draft` or `submitted`)
-- `PATCH /requests/:id` (draft only) `{ title?, answers?, deadline? }` → `RequestDetail`
+- `PATCH /requests/:id` (draft only) `{ title?, answers?, deadline? }` → `RequestDetail` (`deadline: null` clears it)
 - `POST /requests/:id/submit` → `RequestDetail`
 - `GET /requests?status=&q=` → paged `RequestSummary` (clients: own; staff: all they may see)
 - `GET /requests/:id` → `RequestDetail`
@@ -97,7 +98,7 @@ interface Milestone { id: string; title: string; weight: number; dueDate: string
 - `GET /attachments/:id/download` → file stream (only when scanStatus is clean or skipped)
 - `POST /requests/:id/messages` `{ body }` → `Message`
 - Staff only: `POST /requests/:id/status` `{ status, note? }` → `RequestDetail` (server checks allowed transitions; cannot skip payment/agreement/QA gates)
-- Staff only: `POST /requests/:id/milestones` `{ milestones: { title, weight, dueDate? }[] }` (weights sum to 100) ; `PATCH /milestones/:id` `{ status }`
+- Staff only: `POST /requests/:id/milestones` `{ milestones: { title, weight, dueDate? }[] }` → `Milestone[]` (weights sum to 100; refused with `MILESTONES_STARTED` once any milestone has started) ; `PATCH /milestones/:id` `{ status }` → `Milestone`
 
 ## Quotations, agreements, invoices, payments
 ```ts
