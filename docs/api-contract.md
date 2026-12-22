@@ -27,6 +27,8 @@ Paystack payments, project milestones, staff inbox. Journals/DOI are stubs only.
 - `POST /auth/forgot-password` `{ email }` → `204` (always)
 - `POST /auth/reset-password` `{ token, password }` → `204`
 - `GET /auth/me` → `{ user }`
+- `GET /users/me` → `{ user }` (same as `/auth/me`)
+- `PATCH /users/me` `{ firstName?, lastName?, phone?, country? }` → `{ user }`. Names can't be blank; a blank `phone` or `country` clears it (`null`). Email and roles are not editable here.
 
 ```ts
 type Role = "client" | "institution_admin" | "consultant" | "cx_officer" | "operations_manager"

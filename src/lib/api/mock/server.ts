@@ -269,6 +269,28 @@ route("POST", "/auth/logout", () => {
 route("POST", "/auth/refresh", () => (currentUserId() ? json(204) : json(401, { statusCode: 401, message: "No session.", code: "UNAUTHENTICATED" })));
 
 route("GET", "/auth/me", () => json(200, { user: requireUser() }));
+route("GET", "/users/me", () => json(200, { user: requireUser() }));
+
+route("PATCH", "/users/me", ({ body: b }) => {
+  const user = requireUser();
+  const input = body<{ firstName?: string; lastName?: string; phone?: string | null; country?: string | null }>(b);
+  const name = (v: unknown, label: string) => {
+    const t = typeof v === "string" ? v.trim() : "";
+    if (!t || t.length > 100) throw new HttpError(400, `${label} must be 1–100 characters`, "VALIDATION_ERROR");
+    return t;
+  };
+  const optional = (v: unknown, max: number, label: string) => {
+    const t = typeof v === "string" ? v.trim() : "";
+    if (t.length > max) throw new HttpError(400, `${label} must be at most ${max} characters`, "VALIDATION_ERROR");
+    return t || null;
+  };
+  if (input.firstName !== undefined) user.firstName = name(input.firstName, "firstName");
+  if (input.lastName !== undefined) user.lastName = name(input.lastName, "lastName");
+  if (input.phone !== undefined) user.phone = optional(input.phone, 30, "phone");
+  if (input.country !== undefined) user.country = optional(input.country, 60, "country");
+  save();
+  return json(200, { user });
+});
 
 route("POST", "/auth/register", ({ body: b }) => {
   const input = body<{ firstName?: string; lastName?: string; email?: string; password?: string; phone?: string; country?: string; accountType?: string; organisationName?: string }>(b);

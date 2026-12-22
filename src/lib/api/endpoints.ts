@@ -49,6 +49,12 @@ export const api = {
     me: (auth: "required" | "optional" = "required") => apiFetch<{ user: User }>("/auth/me", { auth }),
   },
 
+  users: {
+    /** Blank phone or country clears it. Email and roles can't be changed here. */
+    updateMe: (input: { firstName?: string; lastName?: string; phone?: string; country?: string }) =>
+      apiFetch<{ user: User }>("/users/me", { method: "PATCH", body: input }),
+  },
+
   services: {
     list: () => apiFetch<Service[]>("/services", { auth: "none" }),
     get: (slug: string) => apiFetch<ServiceWithForm>(`/services/${encodeURIComponent(slug)}`, { auth: "none" }),
