@@ -156,7 +156,7 @@ export default function StaffRequestDetail({ id }: { id: string }) {
               <div className="panel__head">
                 <h2 id="s-agreement">Agreement</h2>
               </div>
-              <AgreementPanel agreement={r.agreement} canSign={false} onChanged={() => void reload()} />
+              <AgreementPanel agreement={r.agreement} canSign={false} canRetryPdf={user.roles.includes("operations_manager")} onChanged={() => void reload()} />
             </section>
           )}
 

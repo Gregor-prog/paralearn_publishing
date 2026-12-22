@@ -125,8 +125,13 @@ export const api = {
 
   agreements: {
     get: (id: string) => apiFetch<AgreementWithContent>(`/agreements/${encodeURIComponent(id)}`),
-    sign: (id: string, fullName: string) =>
-      apiFetch<Agreement>(`/agreements/${encodeURIComponent(id)}/sign`, { method: "POST", body: { fullName, acceptTerms: true } }),
+    /** Emails the signer a one-time code. */
+    sendCode: (id: string) =>
+      apiFetch<{ sentTo: string; expiresAt: string }>(`/agreements/${encodeURIComponent(id)}/sign-code`, { method: "POST" }),
+    sign: (id: string, fullName: string, code: string) =>
+      apiFetch<Agreement>(`/agreements/${encodeURIComponent(id)}/sign`, { method: "POST", body: { fullName, acceptTerms: true, code } }),
+    /** Operations: make the signed PDF now, if the automatic attempts failed. */
+    retryPdf: (id: string) => apiFetch<Agreement>(`/agreements/${encodeURIComponent(id)}/pdf`, { method: "POST" }),
   },
 
   invoices: {

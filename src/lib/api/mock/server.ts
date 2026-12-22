@@ -746,15 +746,29 @@ route("GET", "/agreements/:id", ({ params }) => {
   return json(200, { ...r.agreement!, content: load().agreementContent[params[0]] ?? "" });
 });
 
+route("POST", "/agreements/:id/sign-code", ({ params }) => {
+  const user = requireUser();
+  const r = findAgreement(params[0], user);
+  if (r.client.id !== user.id) throw new HttpError(403, "Only the client can sign.", "FORBIDDEN");
+  if (r.agreement!.status !== "pending_signature") throw new HttpError(409, "This agreement has already been signed.", "AGREEMENT_NOT_PENDING");
+  return json(200, { sentTo: user.email, expiresAt: new Date(Date.now() + 10 * 60_000).toISOString() });
+});
+
+// The demo has no server to make a PDF, so its agreements never offer a download.
+route("POST", "/agreements/:id/pdf", () => {
+  throw new HttpError(503, "PDFs aren't made in the demo.", "PDF_FAILED");
+});
+
 route("POST", "/agreements/:id/sign", ({ params, body: b }) => {
   const user = requireUser();
   const r = findAgreement(params[0], user);
   if (r.client.id !== user.id) throw new HttpError(403, "Only the client can sign.", "FORBIDDEN");
-  const { fullName, acceptTerms } = body<{ fullName?: string; acceptTerms?: boolean }>(b);
+  const { fullName, acceptTerms, code } = body<{ fullName?: string; acceptTerms?: boolean; code?: string }>(b);
   if (acceptTerms !== true) throw new HttpError(400, "You need to accept the agreement to sign it.", "VALIDATION_FAILED");
   if (!fullName || fullName.trim().split(/\s+/).length < 2) throw new HttpError(400, "Type your full legal name (first and last name).", "VALIDATION_FAILED");
   const a = r.agreement!;
   if (a.status !== "pending_signature") throw new HttpError(409, "This agreement has already been signed.", "INVALID_STATE");
+  if (code !== DEMO_CODE) throw new HttpError(400, "That code is not right", "SIGN_CODE_INVALID");
   a.status = "signed";
   a.signedAt = now();
   a.signedName = fullName.trim();

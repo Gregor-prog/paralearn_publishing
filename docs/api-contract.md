@@ -134,7 +134,10 @@ interface Invoice { id: string; reference: string; status: "draft" | "issued" | 
 - Client: `POST /quotations/:id/accept` → `{ quotation, agreement }` (generates the project SLA; request → `awaiting_agreement`)
 - Client: `POST /quotations/:id/reject` `{ reason }` → `Quotation`
 - `GET /agreements/:id` → `Agreement & { content: string }` (the exact text being signed)
-- Client: `POST /agreements/:id/sign` `{ fullName, acceptTerms: true }` → `Agreement` (records user, time, IP, user agent, version, SHA-256 of content; creates the first instalment invoice; request → `awaiting_payment`)
+- Client: `POST /agreements/:id/sign-code` → `{ sentTo, expiresAt }`. Emails the signer a six-digit code (10 minutes, five tries, a new one retires the last). `429 SIGN_CODE_TOO_SOON` within a minute, `429 SIGN_CODE_LIMIT` after five an hour.
+- Client: `POST /agreements/:id/sign` `{ fullName, acceptTerms: true, code }` → `Agreement` (records user, time, IP, user agent, version, SHA-256 of content, and the email that received the code; creates the first instalment invoice; request → `awaiting_payment`). `400 SIGN_CODE_INVALID` | `SIGN_CODE_EXPIRED`.
+- `GET /agreements/:id/pdf` → the signed PDF (agreement text plus a signature record). `downloadUrl` points here; it is `null` for a few seconds after signing. `404 PDF_NOT_READY` until then.
+- The request becomes `confirmed` only when a payment is verified **and** the signed PDF is stored. PDF creation retries by itself; operations can retry with `POST /agreements/:id/pdf` → `Agreement` (`503 PDF_FAILED`).
 - `GET /invoices` (client: own; finance: all) → paged `Invoice & { request: { id, reference, title } }`
 - `GET /invoices/:id` → `Invoice`
 - Finance: `POST /requests/:id/invoices/next` → `Invoice` (raises the next instalment of the signed agreement's plan; `PLAN_COMPLETE` when all are invoiced)
