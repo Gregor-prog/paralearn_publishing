@@ -85,6 +85,8 @@ interface RequestDetail extends RequestSummary {
   invoices: Invoice[]; milestones: Milestone[]; messages: Message[];
   allowedStatuses?: RequestStatus[];   // staff viewers only: the moves this user may make now (roles + assignments)
   assignments?: Assignment[];          // staff viewers only: active assignments
+  payments?: RefundablePayment[];      // finance, operations, executive, auditor only: successful payments
+  refunds?: Refund[];                  // same viewers: every refund on this request, oldest first
 }
 interface Attachment { id: string; fileName: string; sizeBytes: number; contentType: string;
   scanStatus: "pending" | "clean" | "infected" | "skipped"; uploadedBy: string; createdAt: string;
@@ -114,7 +116,8 @@ interface Quotation { id: string; version: number; status: "sent" | "accepted" |
 interface Agreement { id: string; reference: string; status: "pending_signature" | "signed" | "countersigned" | "void";
   title: string; version: string; contentHash: string; signedAt: string | null; signedName: string | null; downloadUrl: string | null; }
 interface Invoice { id: string; reference: string; status: "draft" | "issued" | "paid" | "partially_paid" | "void" | "refunded";
-  label: string; amountKobo: number; paidKobo: number; currency: "NGN"; dueDate: string | null; issuedAt: string; }
+  label: string; amountKobo: number; paidKobo: number; currency: "NGN"; dueDate: string | null; issuedAt: string;
+  refundedKobo: number; }              // completed refunds; paidKobo is not reduced by them
 ```
 - Staff: `POST /requests/:id/quotations` `{ items, paymentPlan, validUntil, notes? }` → `Quotation` (new version supersedes the previous open one; sets request to `quotation_available`)
 - Client: `POST /quotations/:id/accept` → `{ quotation, agreement }` (generates the project SLA; request → `awaiting_agreement`)
@@ -127,6 +130,25 @@ interface Invoice { id: string; reference: string; status: "draft" | "issued" | 
 - Client: `POST /invoices/:id/pay` → `{ authorizationUrl, reference }` (server creates the Paystack transaction; frontend redirects)
 - `GET /payments/verify?reference=` → `{ status: "success" | "pending" | "failed", invoice: Invoice }` (the callback page shows this; it never trusts the redirect alone)
 - `POST /webhooks/paystack` (Paystack only; HMAC-SHA512 `x-paystack-signature` over the raw body; idempotent on reference; checks amount and currency)
+
+## Refunds (manual in this release)
+Asked for and approved here, carried out by finance in the Paystack dashboard, then recorded here with Paystack's refund id.
+```ts
+interface RefundablePayment { id: string; reference: string; invoice: { id: string; reference: string };
+  amountKobo: number; paidAt: string | null; refundableKobo: number; }   // less requested, approved and completed refunds
+interface Refund { id: string; reference: string; status: "requested" | "approved" | "completed" | "rejected" | "cancelled";
+  amountKobo: number; currency: "NGN"; reason: string;
+  request: { id: string; reference: string; title: string }; invoice: { id: string; reference: string };
+  payment: { id: string; reference: string; amountKobo: number }; client: { id: string; name: string; email: string };
+  requestedBy: { id: string; name: string }; requestedAt: string;
+  decidedBy: { id: string; name: string } | null; decidedAt: string | null; decisionNote: string | null;
+  completedBy: { id: string; name: string } | null; completedAt: string | null; providerRefundId: string | null; }
+```
+- `GET /refunds?status=&requestId=` → `Refund[]` (newest first, at most 200); `GET /refunds/:id` → `Refund` (finance, operations, executive, auditor)
+- `POST /payments/:id/refunds` `{ amountKobo, reason }` → `201 Refund` (finance, operations; `OVER_REFUND`, `PAYMENT_NOT_REFUNDABLE`)
+- `POST /refunds/:id/approve` `{ note? }`, `POST /refunds/:id/reject` `{ note }` → `Refund` (finance, executive; never your own: `SELF_APPROVAL`)
+- `POST /refunds/:id/complete` `{ providerRefundId }` → `Refund` (finance; approved refunds only; writes the ledger, emails the client, sets the invoice to `refunded` once everything paid on it is refunded; `REFUND_NOT_APPROVED`, `PROVIDER_REFUND_ID_USED`)
+- `POST /refunds/:id/cancel` → `Refund` (whoever asked for it, or finance; before completion only)
 
 ## Policies
 - `GET /policies` → `{ key: "terms" | "privacy" | "refund" | "integrity" | "ai-use" | "cookies"; title: string; version: string; publishedAt: string }[]`

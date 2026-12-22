@@ -1444,6 +1444,10 @@ a.ledger__row:hover .ledger__title { color: var(--brand); }
   .app-head .brand__name small, .app-head__name { display: none; }
   .app-head__label { padding-left: 10px; }
 }
+/* Smallest phones: the logo alone is the home link, so the account buttons fit. */
+@media (max-width: 400px) {
+  .app-head .brand__name { display: none; }
+}
 
 .app-title { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; padding-bottom: clamp(20px, 2.4vw, 32px); margin-bottom: clamp(24px, 3vw, 40px); border-bottom: 1px solid var(--ink); }
 .app-title h1 { font-family: var(--font-display); font-size: clamp(1.875rem, 4vw, 3rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1.05; margin: 0; text-wrap: balance; }

@@ -189,6 +189,9 @@ export interface RequestDetail extends RequestSummary {
   allowedStatuses?: RequestStatus[];
   /** Staff viewers only: who is working on the request. */
   assignments?: Assignment[];
+  /** Finance, operations, executive and auditor viewers only. */
+  payments?: RefundablePayment[];
+  refunds?: Refund[];
 }
 
 // ---------- Staff (Team) ----------
@@ -283,6 +286,41 @@ export interface Invoice {
   currency: "NGN";
   dueDate: string | null;
   issuedAt: string;
+  /** Completed refunds. paidKobo is not reduced by them. */
+  refundedKobo: number;
+}
+
+/** A successful payment, with what can still be refunded on it. */
+export interface RefundablePayment {
+  id: string;
+  reference: string;
+  invoice: { id: string; reference: string };
+  amountKobo: number;
+  paidAt: string | null;
+  refundableKobo: number;
+}
+
+type RefundPerson = { id: string; name: string };
+
+export interface Refund {
+  id: string;
+  reference: string;
+  status: "requested" | "approved" | "completed" | "rejected" | "cancelled";
+  amountKobo: number;
+  currency: "NGN";
+  reason: string;
+  request: { id: string; reference: string; title: string };
+  invoice: { id: string; reference: string };
+  payment: { id: string; reference: string; amountKobo: number };
+  client: { id: string; name: string; email: string };
+  requestedBy: RefundPerson;
+  requestedAt: string;
+  decidedBy: RefundPerson | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  completedBy: RefundPerson | null;
+  completedAt: string | null;
+  providerRefundId: string | null;
 }
 
 export type InvoiceWithRequest = Invoice & { request: { id: string; reference: string; title: string } };

@@ -6,7 +6,7 @@
 import { CATALOGUE, DOI_UNIT_KOBO } from "@/data/catalogue";
 import { PLACEHOLDER_POLICIES, POLICY_KEYS } from "@/data/policies";
 import { allowedNextStatuses, isStaff, splitByPlan } from "@/lib/status";
-import type { Assignment, Attachment, Invoice, Journal, Paged, PolicyKey, Quotation, RequestDetail, RequestStatus, RequestSummary, StaffMember, User } from "../types";
+import type { Assignment, Attachment, Invoice, Journal, Paged, PolicyKey, Quotation, Refund, RefundablePayment, RequestDetail, RequestStatus, RequestSummary, StaffMember, User } from "../types";
 import { DEMO_PASSWORD } from "./demo";
 import { agreementText, createSeed, fakeHash, MOCK_DB_VERSION, mockId, type MockDb } from "./fixtures";
 
@@ -183,10 +183,39 @@ function movesFor(r: RequestDetail, user: User): RequestStatus[] {
 /** What a viewer gets back: staff see assignments and their allowed moves; clients see neither. */
 function view(r: RequestDetail, user: User): RequestDetail {
   if (!isStaff(user)) {
-    const { assignments: _a, allowedStatuses: _s, ...rest } = r;
+    const { assignments: _a, allowedStatuses: _s, payments: _p, refunds: _r, ...rest } = r;
     return rest;
   }
-  return { ...r, assignments: activeAssignments(r), allowedStatuses: movesFor(r, user) };
+  const money = has(user, ...REFUND_READERS) ? { payments: refundablePayments(r), refunds: load().refunds.filter((x) => x.request.id === r.id) } : {};
+  return { ...r, assignments: activeAssignments(r), allowedStatuses: movesFor(r, user), ...money };
+}
+
+// ---------- refunds (mirrors the backend: maker/checker, no over-refund) ----------
+
+const REFUND_READERS: User["roles"] = ["finance_officer", "operations_manager", "executive", "auditor"];
+const holds = (x: Refund) => x.status !== "rejected" && x.status !== "cancelled";
+
+/** The demo has one payment per paid invoice. */
+function refundablePayments(r: RequestDetail): RefundablePayment[] {
+  return r.invoices
+    .filter((i) => i.paidKobo > 0)
+    .map((i) => {
+      const id = `pay_${i.id}`;
+      const held = load().refunds.filter((x) => x.payment.id === id && holds(x)).reduce((s, x) => s + x.amountKobo, 0);
+      return { id, reference: `demo-${i.reference}`, invoice: { id: i.id, reference: i.reference }, amountKobo: i.paidKobo, paidAt: i.issuedAt, refundableKobo: i.paidKobo - held };
+    });
+}
+
+function refundFor(id: string): Refund {
+  const x = load().refunds.find((y) => y.id === id);
+  if (!x) throw new HttpError(404, "Refund not found", "NOT_FOUND");
+  return x;
+}
+
+function requireRole(roles: User["roles"]): User {
+  const user = requireStaff();
+  if (!has(user, ...roles)) throw new HttpError(403, "You do not have permission to do that", "FORBIDDEN");
+  return user;
 }
 
 function staffMember(u: User): StaffMember {
@@ -679,6 +708,7 @@ route("POST", "/agreements/:id/sign", ({ params, body: b }) => {
       label: `${first.label} (${first.percent}%)`,
       amountKobo: first.amountKobo,
       paidKobo: 0,
+      refundedKobo: 0,
       currency: "NGN",
       dueDate: new Date(Date.now() + 7 * 86_400_000).toISOString(),
       issuedAt: now(),
@@ -767,7 +797,7 @@ route("GET", "/admin/overview", () => {
     awaitingPayment: requestsByStatus.awaiting_payment,
     overdueMilestones: reqs.flatMap((r) => r.milestones).filter((m) => m.status !== "done" && m.dueDate && new Date(m.dueDate).getTime() < Date.now()).length,
     invoicedKobo: invoices.reduce((s, i) => s + i.amountKobo, 0),
-    collectedKobo: invoices.reduce((s, i) => s + i.paidKobo, 0),
+    collectedKobo: invoices.reduce((s, i) => s + i.paidKobo - i.refundedKobo, 0),
   });
 });
 
@@ -937,6 +967,89 @@ route("DELETE", "/assignments/:id", ({ params }) => {
   return json(204);
 });
 
+// Refunds
+route("GET", "/refunds", ({ url }) => {
+  requireRole(REFUND_READERS);
+  const status = url.searchParams.get("status");
+  const requestId = url.searchParams.get("requestId");
+  return json(200, [...load().refunds].reverse().filter((x) => (!status || x.status === status) && (!requestId || x.request.id === requestId)));
+});
+
+route("POST", "/payments/:id/refunds", ({ params, body: b }) => {
+  const user = requireRole(["finance_officer", "operations_manager"]);
+  const { amountKobo = 0, reason = "" } = body<{ amountKobo?: number; reason?: string }>(b);
+  const d = load();
+  const r = d.requests.find((x) => refundablePayments(x).some((p) => p.id === params[0]));
+  const payment = r && refundablePayments(r).find((p) => p.id === params[0]);
+  if (!r || !payment) throw new HttpError(404, "Payment not found", "NOT_FOUND");
+  if (!Number.isInteger(amountKobo) || amountKobo <= 0 || reason.trim().length < 5) throw new HttpError(400, "An amount and a reason are required", "VALIDATION_ERROR");
+  if (amountKobo > payment.refundableKobo) throw new HttpError(409, "That is more than can be refunded on this payment", "OVER_REFUND");
+  const refund: Refund = {
+    id: mockId("rf"),
+    reference: `PP-RF-${new Date().getFullYear()}-${String(d.refunds.length + 1).padStart(6, "0")}`,
+    status: "requested",
+    amountKobo,
+    currency: "NGN",
+    reason: reason.trim(),
+    request: { id: r.id, reference: r.reference, title: r.title },
+    invoice: payment.invoice,
+    payment: { id: payment.id, reference: payment.reference, amountKobo: payment.amountKobo },
+    client: r.client,
+    requestedBy: { id: user.id, name: nameOf(user) },
+    requestedAt: now(),
+    decidedBy: null,
+    decidedAt: null,
+    decisionNote: null,
+    completedBy: null,
+    completedAt: null,
+    providerRefundId: null,
+  };
+  d.refunds.push(refund);
+  save();
+  return json(201, refund);
+});
+
+for (const decision of ["approve", "reject"] as const) {
+  route("POST", `/refunds/:id/${decision}`, ({ params, body: b }) => {
+    const user = requireRole(["finance_officer", "executive"]);
+    const x = refundFor(params[0]);
+    const note = body<{ note?: string }>(b).note?.trim() || null;
+    if (decision === "reject" && !note) throw new HttpError(400, "Say why the refund is rejected", "NOTE_REQUIRED");
+    if (x.status !== "requested") throw new HttpError(409, `This refund is already ${x.status}`, "REFUND_NOT_PENDING");
+    if (x.requestedBy.id === user.id) throw new HttpError(403, "Someone other than the person who asked for this refund must decide it", "SELF_APPROVAL");
+    Object.assign(x, { status: decision === "approve" ? "approved" : "rejected", decidedBy: { id: user.id, name: nameOf(user) }, decidedAt: now(), decisionNote: note });
+    save();
+    return json(200, x);
+  });
+}
+
+route("POST", "/refunds/:id/complete", ({ params, body: b }) => {
+  const user = requireRole(["finance_officer"]);
+  const x = refundFor(params[0]);
+  const providerRefundId = body<{ providerRefundId?: string }>(b).providerRefundId?.trim() ?? "";
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(providerRefundId)) throw new HttpError(400, "Enter the Paystack refund ID", "VALIDATION_ERROR");
+  if (x.status !== "approved") throw new HttpError(409, "This refund is not approved", "REFUND_NOT_APPROVED");
+  if (load().refunds.some((y) => y.providerRefundId === providerRefundId)) throw new HttpError(409, "That Paystack refund is already recorded", "PROVIDER_REFUND_ID_USED");
+  Object.assign(x, { status: "completed", providerRefundId, completedBy: { id: user.id, name: nameOf(user) }, completedAt: now() });
+  const inv = load().requests.flatMap((r) => r.invoices).find((i) => i.id === x.invoice.id);
+  if (inv) {
+    inv.refundedKobo += x.amountKobo;
+    if (inv.refundedKobo >= inv.paidKobo) inv.status = "refunded";
+  }
+  save();
+  return json(200, x);
+});
+
+route("POST", "/refunds/:id/cancel", ({ params }) => {
+  const user = requireRole(["finance_officer", "operations_manager"]);
+  const x = refundFor(params[0]);
+  if (x.status !== "requested" && x.status !== "approved") throw new HttpError(409, `This refund is already ${x.status}`, "REFUND_CLOSED");
+  if (x.requestedBy.id !== user.id && !has(user, "finance_officer")) throw new HttpError(403, "Only the person who asked for this refund, or finance, can cancel it", "FORBIDDEN");
+  x.status = "cancelled";
+  save();
+  return json(200, x);
+});
+
 route("POST", "/requests/:id/invoices/next", ({ params }) => {
   const user = requireStaff();
   if (!has(user, "finance_officer")) throw new HttpError(403, "Only finance can issue invoices.", "FORBIDDEN");
@@ -954,6 +1067,7 @@ route("POST", "/requests/:id/invoices/next", ({ params }) => {
     label: `${step.label} (${step.percent}%) — instalment ${index + 1} of ${steps.length}`,
     amountKobo: step.amountKobo,
     paidKobo: 0,
+    refundedKobo: 0,
     currency: "NGN",
     dueDate: new Date(Date.now() + 7 * 86_400_000).toISOString(),
     issuedAt: now(),

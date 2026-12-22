@@ -19,6 +19,7 @@ import AssignmentsPanel from "./AssignmentsPanel";
 import MilestonesEditor from "./MilestonesEditor";
 import NextInstalment from "./NextInstalment";
 import QuotationEditor from "./QuotationEditor";
+import { RefundsPanel } from "./Refunds";
 import StatusChanger from "./StatusChanger";
 
 const QUOTABLE: RequestStatus[] = ["submitted", "under_review", "awaiting_clarification", "quotation_available"];
@@ -166,6 +167,8 @@ export default function StaffRequestDetail({ id }: { id: string }) {
             <Invoices invoices={r.invoices} canPay={false} />
             {isFinance && <NextInstalment detail={r} onIssued={() => void reload()} />}
           </section>
+
+          <RefundsPanel detail={r} onChanged={() => void reload()} />
         </div>
 
         <aside className="detail-grid__side" aria-label="Request summary">

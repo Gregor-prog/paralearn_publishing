@@ -16,6 +16,7 @@ import type {
   RequestStatus,
   StatusHistoryEntry,
   User,
+  Refund,
 } from "../types";
 
 export { DEMO_CLIENT_EMAIL, DEMO_PASSWORD, DEMO_STAFF_EMAIL };
@@ -29,13 +30,14 @@ export interface MockDb {
   attachmentOwners: Record<string, string>; // attachmentId -> requestId
   journals: (Journal & { ownerId: string })[];
   payments: Record<string, string>; // paystack reference -> invoiceId
+  refunds: Refund[];
   tokens: Record<string, { userId: string; kind: "verify" | "reset" }>;
   counters: { client: number; request: number; staff: number };
   /** Staff account state (the User type has no status). */
   staffMeta: Record<string, { status: "active" | "suspended"; lastLoginAt: string | null }>;
 }
 
-export const MOCK_DB_VERSION = 5;
+export const MOCK_DB_VERSION = 6;
 
 
 const DAY = 86_400_000;
@@ -157,7 +159,7 @@ export function createSeed(): MockDb {
   });
   const qa = staffUser("usr_qa_demo", "PP-ST-000009", DEMO_QA_EMAIL, "Funmi", "Adeyemi", ["qa_reviewer"], -150);
   const consultant = staffUser("usr_consultant_demo", "PP-ST-000011", "consultant@demo.parakletus.test", "Tunde", "Bello", ["consultant"], -90);
-  const admin = staffUser("usr_admin_demo", "PP-ST-000001", DEMO_ADMIN_EMAIL, "Ada", "Nwosu", ["system_admin"], -300);
+  const admin = staffUser("usr_admin_demo", "PP-ST-000001", DEMO_ADMIN_EMAIL, "Ada", "Nwosu", ["system_admin", "executive"], -300);
 
   const amaka = { id: client.id, name: "Amaka Obi", email: client.email };
   const ngozi = { id: client2.id, name: "Ngozi Eze", email: client2.email };
@@ -215,6 +217,7 @@ export function createSeed(): MockDb {
     label,
     amountKobo: naira * 100,
     paidKobo: paidNaira * 100,
+    refundedKobo: 0,
     currency: "NGN",
     dueDate: due === null ? null : at(due, 17),
     issuedAt: at(issued),
@@ -418,6 +421,7 @@ export function createSeed(): MockDb {
     attachmentOwners: Object.fromEntries([r1, r2, r3, r4, r5, r6, r7, r8].flatMap((r) => r.attachments.map((a) => [a.id, r.id]))),
     journals,
     payments: {},
+    refunds: [],
     tokens: {},
     counters: { client: 131, request: 374, staff: 11 },
     staffMeta: Object.fromEntries([staff, qa, consultant, admin].map((u) => [u.id, { status: "active" as const, lastLoginAt: at(-1) }])),

@@ -21,6 +21,7 @@ import type {
   PolicySummary,
   Quotation,
   QuotationItem,
+  Refund,
   RegisterInput,
   RequestDetail,
   Role,
@@ -47,6 +48,18 @@ export const api = {
       apiFetch<void>("/auth/reset-password", { method: "POST", body: { token, password }, auth: "none" }),
     /** "optional" so public pages can ask without being bounced to /login. */
     me: (auth: "required" | "optional" = "required") => apiFetch<{ user: User }>("/auth/me", { auth }),
+  },
+
+  refunds: {
+    list: (q: { status?: Refund["status"]; requestId?: string } = {}) => apiFetch<Refund[]>("/refunds", { query: q }),
+    request: (paymentId: string, input: { amountKobo: number; reason: string }) =>
+      apiFetch<Refund>(`/payments/${encodeURIComponent(paymentId)}/refunds`, { method: "POST", body: input }),
+    approve: (id: string, note?: string) => apiFetch<Refund>(`/refunds/${encodeURIComponent(id)}/approve`, { method: "POST", body: { note } }),
+    reject: (id: string, note: string) => apiFetch<Refund>(`/refunds/${encodeURIComponent(id)}/reject`, { method: "POST", body: { note } }),
+    /** After refunding in the Paystack dashboard: record the refund id it shows. */
+    complete: (id: string, providerRefundId: string) =>
+      apiFetch<Refund>(`/refunds/${encodeURIComponent(id)}/complete`, { method: "POST", body: { providerRefundId } }),
+    cancel: (id: string) => apiFetch<Refund>(`/refunds/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
   },
 
   users: {

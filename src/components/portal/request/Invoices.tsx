@@ -56,6 +56,7 @@ export default function Invoices({ invoices, canPay }: { invoices: Invoice[]; ca
                     <span>Issued {formatDate(inv.issuedAt)}</span>
                     {inv.dueDate && <span>Due {formatDate(inv.dueDate)}</span>}
                     {inv.paidKobo > 0 && inv.paidKobo < inv.amountKobo && <span>Paid {formatNaira(inv.paidKobo)}</span>}
+                    {inv.refundedKobo > 0 && <span>Refunded {formatNaira(inv.refundedKobo)}</span>}
                   </span>
                 </div>
                 <div className="ledger__side">

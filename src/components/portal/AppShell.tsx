@@ -25,6 +25,7 @@ const TABS: Record<Area, { href: string; label: string; exact?: boolean; roles?:
     { href: "/staff", label: "Overview", exact: true },
     { href: "/staff/requests", label: "Requests" },
     { href: "/staff/clients", label: "Clients" },
+    { href: "/staff/refunds", label: "Refunds", roles: ["finance_officer", "operations_manager", "executive", "auditor"] },
     { href: "/staff/team", label: "Team", roles: ["system_admin"] },
     { href: "/staff/profile", label: "Profile" },
   ],

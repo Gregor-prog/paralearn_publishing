@@ -180,7 +180,7 @@ export default function Dashboard() {
                 )}
                 <div>
                   <dt>Paid to date</dt>
-                  <dd className="money">{formatNaira(invoices.reduce((s, i) => s + i.paidKobo, 0))}</dd>
+                  <dd className="money">{formatNaira(invoices.reduce((s, i) => s + i.paidKobo - i.refundedKobo, 0))}</dd>
                 </div>
               </dl>
             </div>

@@ -13,7 +13,7 @@ export default function InvoicesPage() {
   const { pay, paying, error: payError } = usePay();
   const items = data?.items ?? [];
   const outstanding = items.filter(isPayable).reduce((s, i) => s + invoiceOutstanding(i), 0);
-  const paid = items.reduce((s, i) => s + i.paidKobo, 0);
+  const paid = items.reduce((s, i) => s + i.paidKobo - i.refundedKobo, 0);
 
   return (
     <div className="wrap">
