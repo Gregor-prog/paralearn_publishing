@@ -28,8 +28,13 @@ export interface User {
   emailVerified: boolean;
   roles: Role[];
   organisation: { id: string; name: string; role: "admin" | "member" } | null;
+  /** Two-factor sign-in. `required`: staff who can't do anything else until it is on. */
+  mfa: { enabled: boolean; required: boolean };
   createdAt: string;
 }
+
+/** A right password either signs in, or asks for a code from the authenticator app. */
+export type LoginResult = { user: User; mfaRequired?: undefined } | { mfaRequired: true; mfaToken: string };
 
 export interface ApiErrorBody {
   statusCode: number;
@@ -216,6 +221,7 @@ export interface StaffMember {
   roles: Role[];
   /** invited = has not used the invitation yet. */
   status: "invited" | "active" | "suspended";
+  mfaEnabled: boolean;
   lastLoginAt: string | null;
   createdAt: string;
 }

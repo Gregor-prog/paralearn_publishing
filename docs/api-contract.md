@@ -22,6 +22,8 @@ Paystack payments, project milestones, staff inbox. Journals/DOI are stubs only.
 - `POST /auth/verify-email` `{ token }` → `{ user }`
 - `POST /auth/resend-verification` `{ email }` → `204` (always 204, no account enumeration)
 - `POST /auth/login` `{ email, password }` → `{ user }` + cookies. Unverified email → `403 EMAIL_NOT_VERIFIED`.
+  An account with two-factor on gets `{ mfaRequired: true, mfaToken }` and **no cookies**; finish within 5 minutes with the next call.
+- `POST /auth/login/mfa` `{ mfaToken, code }` → `{ user }` + cookies. `code` is six digits or a recovery code. `400 MFA_INVALID_CODE`; five wrong in a row → `429 MFA_LOCKED` for 15 minutes; `401 MFA_TOKEN_EXPIRED` → start again.
 - `POST /auth/refresh` → `204` + new cookies (frontend calls this once on a 401, then retries)
 - `POST /auth/logout` → `204`, clears cookies, revokes refresh token
 - `POST /auth/forgot-password` `{ email }` → `204` (always)
@@ -29,6 +31,14 @@ Paystack payments, project milestones, staff inbox. Journals/DOI are stubs only.
 - `GET /auth/me` → `{ user }`
 - `GET /users/me` → `{ user }` (same as `/auth/me`)
 - `PATCH /users/me` `{ firstName?, lastName?, phone?, country? }` → `{ user }`. Names can't be blank; a blank `phone` or `country` clears it (`null`). Email and roles are not editable here.
+
+### Two-factor sign-in (staff, authenticator app)
+Required for staff in production (`STAFF_MFA_REQUIRED`). Until it is set up every other staff call returns
+`403 MFA_SETUP_REQUIRED`; only `GET /auth/me`, `GET /users/me`, sign-out and the two setup calls work.
+- `POST /auth/mfa/setup` `{ password, code? }` → `{ secret, otpauthUrl }` (show as a QR code). `code` is needed when replacing an authenticator (`MFA_CODE_REQUIRED`). `400 WRONG_PASSWORD`. Clients get 403.
+- `POST /auth/mfa/enable` `{ code }` → `{ recoveryCodes: string[] }` (ten, shown once) + new cookies. Ends every other session.
+- `POST /auth/mfa/recovery-codes` `{ code }` → `{ recoveryCodes }`; the old ones stop working.
+- Lost phone: a system admin calls `POST /admin/staff/:id/reset-mfa`. If the only admin is locked out: `npm run admin:reset-mfa -- --email …` on the server.
 
 ```ts
 type Role = "client" | "institution_admin" | "consultant" | "cx_officer" | "operations_manager"
@@ -38,6 +48,7 @@ interface User {
   id: string; reference: string; email: string; firstName: string; lastName: string;
   phone: string | null; country: string | null; emailVerified: boolean; roles: Role[];
   organisation: { id: string; name: string; role: "admin" | "member" } | null;
+  mfa: { enabled: boolean; required: boolean };
   createdAt: string;
 }
 ```
@@ -161,13 +172,14 @@ interface Refund { id: string; reference: string; status: "requested" | "approve
 ## Staff accounts (Team)
 ```ts
 interface StaffMember { id: string; reference: string; email: string; firstName: string; lastName: string; name: string;
-  roles: Role[]; status: "invited" | "active" | "suspended"; lastLoginAt: string | null; createdAt: string; }
+  roles: Role[]; status: "invited" | "active" | "suspended"; mfaEnabled: boolean; lastLoginAt: string | null; createdAt: string; }
 ```
 - `GET /admin/staff?role=&q=&includeSuspended=` → `StaffMember[]` (system_admin, operations_manager, executive, auditor; active only unless includeSuspended)
 - System admin only:
   - `POST /admin/staff` `{ email, firstName, lastName, roles }` → `StaffMember` (emails a one-time link to `/reset-password?token=…&invite=1`, valid 72 h; `EMAIL_IN_USE`)
   - `PUT /admin/staff/:id/roles` `{ roles }` → `StaffMember` (staff roles only; ends assignments under removed roles)
   - `POST /admin/staff/:id/suspend` | `/reactivate` → `StaffMember` (suspending signs them out and ends their assignments)
+  - `POST /admin/staff/:id/reset-mfa` → `StaffMember` (turns two-factor off and signs them out; `MFA_NOT_ENABLED`)
   - `POST /admin/staff/:id/invite` → 204 (resend the invitation)
   - Never on yourself (`SELF_CHANGE`); the last active system admin cannot be removed or suspended (`LAST_ADMIN`).
 - First admin on a new environment: `npm run admin:create -- --email … --first … --last …` on the server (prints the link; refuses if an admin exists).

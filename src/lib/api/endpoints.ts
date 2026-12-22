@@ -29,6 +29,7 @@ import type {
   RequestSummary,
   Service,
   ServiceWithForm,
+  LoginResult,
   StaffMember,
   User,
 } from "./types";
@@ -41,7 +42,13 @@ export const api = {
     resendVerification: (email: string) =>
       apiFetch<void>("/auth/resend-verification", { method: "POST", body: { email }, auth: "none" }),
     login: (email: string, password: string) =>
-      apiFetch<{ user: User }>("/auth/login", { method: "POST", body: { email, password }, auth: "none" }),
+      apiFetch<LoginResult>("/auth/login", { method: "POST", body: { email, password }, auth: "none" }),
+    loginMfa: (mfaToken: string, code: string) =>
+      apiFetch<{ user: User }>("/auth/login/mfa", { method: "POST", body: { mfaToken, code }, auth: "none" }),
+    mfaSetup: (password: string, code?: string) =>
+      apiFetch<{ secret: string; otpauthUrl: string }>("/auth/mfa/setup", { method: "POST", body: { password, code } }),
+    mfaEnable: (code: string) => apiFetch<{ recoveryCodes: string[] }>("/auth/mfa/enable", { method: "POST", body: { code } }),
+    mfaRecoveryCodes: (code: string) => apiFetch<{ recoveryCodes: string[] }>("/auth/mfa/recovery-codes", { method: "POST", body: { code } }),
     logout: () => apiFetch<void>("/auth/logout", { method: "POST", auth: "none" }),
     forgotPassword: (email: string) => apiFetch<void>("/auth/forgot-password", { method: "POST", body: { email }, auth: "none" }),
     resetPassword: (token: string, password: string) =>
@@ -151,6 +158,7 @@ export const api = {
     setRoles: (id: string, roles: Role[]) => apiFetch<StaffMember>(`/admin/staff/${encodeURIComponent(id)}/roles`, { method: "PUT", body: { roles } }),
     suspend: (id: string) => apiFetch<StaffMember>(`/admin/staff/${encodeURIComponent(id)}/suspend`, { method: "POST" }),
     reactivate: (id: string) => apiFetch<StaffMember>(`/admin/staff/${encodeURIComponent(id)}/reactivate`, { method: "POST" }),
+    resetMfa: (id: string) => apiFetch<StaffMember>(`/admin/staff/${encodeURIComponent(id)}/reset-mfa`, { method: "POST" }),
     resendInvite: (id: string) => apiFetch<void>(`/admin/staff/${encodeURIComponent(id)}/invite`, { method: "POST" }),
   },
 

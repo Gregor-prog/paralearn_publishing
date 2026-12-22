@@ -9,6 +9,7 @@ import { errorMessage } from "@/lib/api/client";
 import type { User } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 import { isStaff, ROLE_LABEL } from "@/lib/status";
+import { TwoFactorPanel } from "@/components/staff/TwoFactor";
 import { useSession } from "./Session";
 
 type Draft = {
@@ -283,6 +284,8 @@ export default function Profile() {
           public computer, always sign out when you finish.
         </p>
       </section>
+
+      {staff && <TwoFactorPanel />}
 
       <section className="panel" aria-labelledby="pr-privacy">
         <div className="panel__head">

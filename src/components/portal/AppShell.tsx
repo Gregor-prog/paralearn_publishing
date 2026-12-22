@@ -9,6 +9,7 @@ import { Loading } from "@/components/ui/bits";
 import { Arrow } from "@/components/ui/Arrow";
 import { isStaff } from "@/lib/status";
 import type { Role } from "@/lib/api/types";
+import { TwoFactorGate } from "@/components/staff/TwoFactor";
 import { SessionProvider, useSession } from "./Session";
 
 type Area = "client" | "staff";
@@ -88,6 +89,12 @@ function Header({ area }: { area: Area }) {
   );
 }
 
+/** Staff who must have two-factor sign-in see only its setup; the API refuses everything else too. */
+function MfaGate({ children }: { children: React.ReactNode }) {
+  const { user } = useSession();
+  return user.mfa.required && !user.mfa.enabled ? <TwoFactorGate /> : <>{children}</>;
+}
+
 function StaffGate({ children }: { children: React.ReactNode }) {
   const { user } = useSession();
   if (isStaff(user)) return <>{children}</>;
@@ -116,7 +123,7 @@ export default function AppShell({ area, children }: { area: Area; children: Rea
       >
         <Header area={area} />
         <main id="main" className="app-main">
-          {area === "staff" ? <StaffGate>{children}</StaffGate> : children}
+          <MfaGate>{area === "staff" ? <StaffGate>{children}</StaffGate> : children}</MfaGate>
         </main>
         <footer className="app-foot">
           <div className="wrap" style={{ display: "flex", flexWrap: "wrap", gap: "6px 20px", justifyContent: "space-between" }}>

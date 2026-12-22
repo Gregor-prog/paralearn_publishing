@@ -229,6 +229,7 @@ function staffMember(u: User): StaffMember {
     name: nameOf(u),
     roles: u.roles,
     status: meta.status === "suspended" ? "suspended" : meta.lastLoginAt ? "active" : "invited",
+    mfaEnabled: u.mfa.enabled,
     lastLoginAt: meta.lastLoginAt,
     createdAt: u.createdAt,
   };
@@ -284,10 +285,69 @@ route("POST", "/auth/login", ({ body: b }) => {
   if (!user.emailVerified) throw new HttpError(403, "Please verify your email address before signing in.", "EMAIL_NOT_VERIFIED");
   const meta = d.staffMeta[user.id];
   if (meta?.status === "suspended") throw new HttpError(403, "This account is suspended", "ACCOUNT_SUSPENDED");
+  if (user.mfa.enabled) return json(200, { mfaRequired: true, mfaToken: `demo-mfa-${user.id}` });
   if (meta) meta.lastLoginAt = now();
   save();
   setSession(user);
   return json(200, { user });
+});
+
+// Two-factor (demo): the authenticator code is always 123456; recovery codes work once.
+const DEMO_CODE = "123456";
+const DEMO_SECRET = "PARAKLETUSDEMOPARAKLETUSDEMO2345";
+function checkMfaCode(user: User, input: string | undefined) {
+  const code = (input ?? "").replace(/[\s-]/g, "").toUpperCase();
+  if (code === DEMO_CODE) return;
+  const left = load().recoveryCodes[user.id] ?? [];
+  const i = left.findIndex((c) => c.replace("-", "") === code);
+  if (i < 0) throw new HttpError(400, "That code is not right or was already used", "MFA_INVALID_CODE");
+  left.splice(i, 1);
+}
+function newRecoveryCodes(user: User): string[] {
+  const part = () => Array.from({ length: 5 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)]).join("");
+  const codes = Array.from({ length: 10 }, () => `${part()}-${part()}`);
+  load().recoveryCodes[user.id] = [...codes];
+  return codes;
+}
+
+route("POST", "/auth/login/mfa", ({ body: b }) => {
+  const { mfaToken = "", code } = body<{ mfaToken?: string; code?: string }>(b);
+  const d = load();
+  const user = d.users.find((u) => `demo-mfa-${u.id}` === mfaToken);
+  if (!user?.mfa.enabled) throw new HttpError(401, "That took too long. Sign in again.", "MFA_TOKEN_EXPIRED");
+  checkMfaCode(user, code);
+  const meta = d.staffMeta[user.id];
+  if (meta) meta.lastLoginAt = now();
+  save();
+  setSession(user);
+  return json(200, { user });
+});
+
+route("POST", "/auth/mfa/setup", ({ body: b }) => {
+  const user = requireStaff();
+  const { password, code } = body<{ password?: string; code?: string }>(b);
+  if (load().passwords[user.id] !== password) throw new HttpError(400, "That password is not right", "WRONG_PASSWORD");
+  if (user.mfa.enabled) checkMfaCode(user, code);
+  save();
+  return json(200, { secret: DEMO_SECRET, otpauthUrl: `otpauth://totp/Parakletus%20Publishing%20(demo):${encodeURIComponent(user.email)}?secret=${DEMO_SECRET}&issuer=Parakletus%20Publishing%20(demo)` });
+});
+
+route("POST", "/auth/mfa/enable", ({ body: b }) => {
+  const user = requireStaff();
+  if (body<{ code?: string }>(b).code?.replace(/\s/g, "") !== DEMO_CODE) throw new HttpError(400, "That code is not right", "MFA_INVALID_CODE");
+  user.mfa = { ...user.mfa, enabled: true };
+  const recoveryCodes = newRecoveryCodes(user);
+  save();
+  return json(200, { recoveryCodes });
+});
+
+route("POST", "/auth/mfa/recovery-codes", ({ body: b }) => {
+  const user = requireStaff();
+  if (!user.mfa.enabled) throw new HttpError(400, "That code is not right or was already used", "MFA_INVALID_CODE");
+  checkMfaCode(user, body<{ code?: string }>(b).code);
+  const recoveryCodes = newRecoveryCodes(user);
+  save();
+  return json(200, { recoveryCodes });
 });
 
 route("POST", "/auth/logout", () => {
@@ -344,6 +404,7 @@ route("POST", "/auth/register", ({ body: b }) => {
     phone: input.phone?.trim() || null,
     country: input.country?.trim() || null,
     emailVerified: false,
+    mfa: { enabled: false, required: false },
     roles: [institution ? "institution_admin" : "client"],
     organisation: institution ? { id: mockId("org"), name: input.organisationName!.trim(), role: "admin" } : null,
     createdAt: now(),
@@ -891,6 +952,7 @@ route("POST", "/admin/staff", ({ body: b }) => {
     phone: null,
     country: null,
     emailVerified: true,
+    mfa: { enabled: false, required: false },
     roles: list,
     organisation: null,
     createdAt: now(),
@@ -929,6 +991,15 @@ route("POST", "/admin/staff/:id/reactivate", ({ params }) => {
   const u = findStaff(params[0], actor);
   const d = load();
   d.staffMeta[u.id] = { ...(d.staffMeta[u.id] ?? { lastLoginAt: null }), status: "active" };
+  save();
+  return json(200, staffMember(u));
+});
+
+route("POST", "/admin/staff/:id/reset-mfa", ({ params }) => {
+  const u = findStaff(params[0], requireAdmin());
+  if (!u.mfa.enabled) throw new HttpError(409, "Two-factor sign-in is not on for this person", "MFA_NOT_ENABLED");
+  u.mfa = { ...u.mfa, enabled: false };
+  delete load().recoveryCodes[u.id];
   save();
   return json(200, staffMember(u));
 });

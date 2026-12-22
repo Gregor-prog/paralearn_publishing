@@ -31,13 +31,15 @@ export interface MockDb {
   journals: (Journal & { ownerId: string })[];
   payments: Record<string, string>; // paystack reference -> invoiceId
   refunds: Refund[];
+  /** Unused recovery codes by user (demo two-factor sign-in). */
+  recoveryCodes: Record<string, string[]>;
   tokens: Record<string, { userId: string; kind: "verify" | "reset" }>;
   counters: { client: number; request: number; staff: number };
   /** Staff account state (the User type has no status). */
   staffMeta: Record<string, { status: "active" | "suspended"; lastLoginAt: string | null }>;
 }
 
-export const MOCK_DB_VERSION = 6;
+export const MOCK_DB_VERSION = 7;
 
 
 const DAY = 86_400_000;
@@ -114,6 +116,7 @@ export function createSeed(): MockDb {
     phone: "+234 803 000 0000",
     country: "Nigeria",
     emailVerified: true,
+    mfa: { enabled: false, required: false },
     roles: ["client"],
     organisation: null,
     createdAt: at(-60),
@@ -127,6 +130,7 @@ export function createSeed(): MockDb {
     phone: null,
     country: "Nigeria",
     emailVerified: true,
+    mfa: { enabled: false, required: false },
     roles: ["institution_admin"],
     organisation: { id: "org_demo_lib", name: "Demo Polytechnic Library", role: "admin" },
     createdAt: at(-40),
@@ -140,6 +144,7 @@ export function createSeed(): MockDb {
     phone: null,
     country: "Nigeria",
     emailVerified: true,
+    mfa: { enabled: false, required: false },
     roles: ["consultant", "operations_manager", "finance_officer"],
     organisation: null,
     createdAt: at(-200),
@@ -153,6 +158,7 @@ export function createSeed(): MockDb {
     phone: null,
     country: "Nigeria",
     emailVerified: true,
+    mfa: { enabled: false, required: false },
     roles,
     organisation: null,
     createdAt: at(days),
@@ -422,6 +428,7 @@ export function createSeed(): MockDb {
     journals,
     payments: {},
     refunds: [],
+    recoveryCodes: {},
     tokens: {},
     counters: { client: 131, request: 374, staff: 11 },
     staffMeta: Object.fromEntries([staff, qa, consultant, admin].map((u) => [u.id, { status: "active" as const, lastLoginAt: at(-1) }])),

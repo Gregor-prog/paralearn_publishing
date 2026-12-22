@@ -144,6 +144,7 @@ function MemberRow({ m, me, onChanged }: { m: StaffMember; me: boolean; onChange
               {m.email}
             </a>
             <span>{m.roles.map((r) => ROLE_LABEL[r]).join(", ")}</span>
+            {m.status === "active" && <span>{m.mfaEnabled ? "Two-factor on" : "Two-factor off"}</span>}
             <span>{m.lastLoginAt ? `Last signed in ${formatDate(m.lastLoginAt)}` : `Invited ${formatDate(m.createdAt)}`}</span>
           </span>
         </div>
@@ -154,6 +155,19 @@ function MemberRow({ m, me, onChanged }: { m: StaffMember; me: boolean; onChange
               {m.status !== "suspended" && (
                 <button type="button" className="btn btn--ghost" disabled={!!busy} onClick={() => setEditing(true)}>
                   Edit roles
+                </button>
+              )}
+              {m.mfaEnabled && m.status === "active" && (
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  disabled={!!busy}
+                  onClick={() => {
+                    if (window.confirm(`Reset two-factor sign-in for ${m.name}? Only do this if you're sure it's them asking. They're signed out and set up their phone again.`))
+                      void run("mfa", () => api.staff.resetMfa(m.id), `Two-factor sign-in reset for ${m.name}.`);
+                  }}
+                >
+                  {busy === "mfa" ? "Resetting…" : "Reset two-factor"}
                 </button>
               )}
               {m.status === "invited" && (

@@ -18,6 +18,8 @@ export default function LoginForm() {
   const [password, setPassword] = useState("");
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [mfaToken, setMfaToken] = useState<string | null>(null);
+  const [code, setCode] = useState("");
   const [error, setError] = useState<{ message: string; unverified?: boolean } | null>(null);
 
   const emailErr = touched && !EMAIL_RE.test(email.trim()) ? "Enter the email address you registered with." : null;
@@ -30,14 +32,43 @@ export default function LoginForm() {
     if (!EMAIL_RE.test(email.trim()) || !password) return;
     setBusy(true);
     try {
-      const { user } = await api.auth.login(email.trim(), password);
-      window.location.assign(next || (isStaff(user) ? "/staff" : "/portal"));
+      const r = await api.auth.login(email.trim(), password);
+      if (r.mfaRequired) {
+        setBusy(false);
+        setPassword("");
+        setTouched(false);
+        setMfaToken(r.mfaToken);
+        return;
+      }
+      window.location.assign(next || (isStaff(r.user) ? "/staff" : "/portal"));
     } catch (err) {
       setBusy(false);
       if (err instanceof ApiError && err.code === "EMAIL_NOT_VERIFIED") {
         setError({ message: "Your email address isn't verified yet. Use the link we emailed you, or send a new one.", unverified: true });
       } else if (err instanceof ApiError && err.status === 401) {
         setError({ message: "That email and password don't match an account. Check them and try again." });
+      } else {
+        setError({ message: errorMessage(err) });
+      }
+    }
+  };
+
+  const submitCode = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!code.trim()) return setError({ message: "Enter the code from your authenticator app." });
+    setBusy(true);
+    try {
+      const { user } = await api.auth.loginMfa(mfaToken!, code.trim());
+      window.location.assign(next || (isStaff(user) ? "/staff" : "/portal"));
+    } catch (err) {
+      setBusy(false);
+      setCode("");
+      if (err instanceof ApiError && err.code === "MFA_TOKEN_EXPIRED") {
+        setMfaToken(null);
+        setError({ message: "That took too long. Enter your password again." });
+      } else if (err instanceof ApiError && err.code === "MFA_INVALID_CODE") {
+        setError({ message: "That code isn't right or was already used. Wait for a new one and try again." });
       } else {
         setError({ message: errorMessage(err) });
       }
@@ -56,6 +87,53 @@ export default function LoginForm() {
     params.get("reset") ? "Password updated. Sign in with your new password." :
     next.startsWith("/request") ? "Sign in to send your request. Your answers are saved." :
     next ? "Please sign in to continue." : null;
+
+  if (mfaToken)
+    return (
+      <>
+        <h1>Enter your code</h1>
+        <p className="muted">Open your authenticator app and type the six digits for Parakletus Publishing.</p>
+        <form className="auth__form" onSubmit={submitCode} noValidate>
+          <TextField
+            label="Code"
+            help="No phone? Enter one of your recovery codes. If you have none left, ask your system admin."
+            autoComplete="one-time-code"
+            autoCapitalize="characters"
+            spellCheck={false}
+            autoFocus
+            maxLength={20}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+          {error && (
+            <p className="form-note form-note--error" role="alert" style={{ margin: 0 }}>
+              {error.message}
+            </p>
+          )}
+          {MOCK_MODE && (
+            <p className="form-note form-note--info" style={{ margin: 0 }}>
+              Demo: the code is always 123456.
+            </p>
+          )}
+          <button type="submit" className="btn btn--primary" disabled={busy}>
+            {busy ? "Checking…" : "Continue"} {!busy && <Arrow />}
+          </button>
+        </form>
+        <p className="auth__alt">
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => {
+              setMfaToken(null);
+              setCode("");
+              setError(null);
+            }}
+          >
+            Use a different account
+          </button>
+        </p>
+      </>
+    );
 
   return (
     <>

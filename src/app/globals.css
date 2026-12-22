@@ -1410,6 +1410,12 @@ a.ledger__row:hover .ledger__title { color: var(--brand); }
 
 .money { font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 
+/* Two-factor setup */
+.qr { display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: center; }
+.qr svg { border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; }
+.qr__key { font-size: 0.9375rem; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.recovery-codes { display: grid; min-width: 0; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px 16px; max-width: 460px; margin: 0; padding: 16px; list-style: none; border: 1px solid var(--rule); border-radius: var(--radius); font-family: ui-monospace, monospace; font-size: 1rem; letter-spacing: 0.04em; }
+
 /* App chrome (portal and staff desk) */
 .app { min-height: 100vh; display: flex; flex-direction: column; background: var(--paper); }
 .app-head { border-bottom: 1px solid var(--rule); background: var(--paper); position: sticky; top: 0; z-index: 40; }
@@ -1447,6 +1453,8 @@ a.ledger__row:hover .ledger__title { color: var(--brand); }
 /* Smallest phones: the logo alone is the home link, so the account buttons fit. */
 @media (max-width: 400px) {
   .app-head .brand__name { display: none; }
+  .app-head__bar { gap: 8px; }
+  .app-head__btn { padding: 0 7px; white-space: nowrap; }
 }
 
 .app-title { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; padding-bottom: clamp(20px, 2.4vw, 32px); margin-bottom: clamp(24px, 3vw, 40px); border-bottom: 1px solid var(--ink); }
@@ -1643,6 +1651,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .auth__form { display: grid; gap: 20px; }
 .auth__alt { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 0.9375rem; color: var(--ink-soft); }
 .auth__alt a, .text-link { color: var(--brand); font-weight: 700; text-underline-offset: 3px; }
+button.text-link { padding: 12px 0; border: 0; background: none; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .auth__aside { display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(32px, 5vw, 72px); }
 .auth__aside blockquote { margin: 0; }
 .auth__aside blockquote p { font-family: var(--font-display); font-size: clamp(1.5rem, 2.6vw, 2.25rem); line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 20px; text-wrap: balance; }
