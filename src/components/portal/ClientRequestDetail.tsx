@@ -123,6 +123,12 @@ export default function ClientRequestDetail({ id }: { id: string }) {
         actions={<StatusBadge status={r.status} />}
       />
 
+      {r.contentErasedAt && (
+        <p className="form-note form-note--info" style={{ display: "block", marginBottom: 32 }}>
+          The files, messages and form answers for this project were deleted on {formatDate(r.contentErasedAt)} under our retention schedule. The agreement and invoices are kept.
+        </p>
+      )}
+
       <div className="detail-grid">
         <div>
           {action && (

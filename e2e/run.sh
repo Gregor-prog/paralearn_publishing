@@ -71,7 +71,7 @@ if [ "$SUITE" = live ]; then
 
   # Exported for the backend only (subshells below); random secrets, a fake test key.
   backend_env() {
-    export NODE_ENV=production PORT="$API_PORT" APP_URL="$E2E_BASE_URL" \
+    export NODE_ENV=production TRUST_PROXY_HOPS=1 PORT="$API_PORT" APP_URL="$E2E_BASE_URL" \
       DATABASE_URL="postgresql://pp:pp@127.0.0.1:$DB_PORT/pp_e2e?schema=public" \
       JWT_ACCESS_SECRET="$(openssl rand -hex 32)" MFA_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
       EMAIL_DRIVER=console STORAGE_DRIVER=local STORAGE_LOCAL_DIR="$TMP/storage" \

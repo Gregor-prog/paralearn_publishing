@@ -18,6 +18,7 @@ const STAFF = {
   finance2: { first: "Femi", last: "Finance", role: "Finance" },
   consultant: { first: "Chidi", last: "Consultant", role: "Consultant" },
   qa: { first: "Quincy", last: "Quality", role: "QA reviewer" },
+  legal: { first: "Lara", last: "Legal", role: "Legal" },
 } as const;
 type Who = keyof typeof STAFF;
 
@@ -327,6 +328,24 @@ test("operations complete the project", async () => {
   await people.client.page.reload();
   await expect(people.client.page.getByText("Completed").first()).toBeVisible();
   noSurprises(people.ops);
+});
+
+test("legal can stop a request being deleted", async () => {
+  const { page } = people.legal;
+  await page.goto(staffRequest());
+  await page.getByRole("button", { name: "Place a hold" }).click();
+  await page.getByLabel("Reason for the hold").fill("Fee dispute");
+  await page.getByRole("button", { name: "Place hold" }).click();
+  await expect(page.getByText(/Fee dispute\. Nothing about this request will be deleted/)).toBeVisible();
+  await people.ops.page.goto(staffRequest());
+  await expect(people.ops.page.getByText(/Fee dispute/)).toBeVisible();
+  await expect(people.ops.page.getByRole("button", { name: "Lift hold" })).toHaveCount(0);
+  await people.client.page.goto(clientRequest());
+  await expect(people.client.page.getByText(TITLE).first()).toBeVisible();
+  await expect(people.client.page.getByText(/Fee dispute/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Lift hold" }).click();
+  await expect(page.getByRole("button", { name: "Place a hold" })).toBeVisible();
+  for (const p of [people.legal, people.ops, people.client]) noSurprises(p);
 });
 
 test("every portal and staff page fits a small phone", async () => {

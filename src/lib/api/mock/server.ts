@@ -191,7 +191,7 @@ function movesFor(r: RequestDetail, user: User): RequestStatus[] {
 /** What a viewer gets back: staff see assignments and their allowed moves; clients see neither. */
 function view(r: RequestDetail, user: User): RequestDetail {
   if (!isStaff(user)) {
-    const { assignments: _a, allowedStatuses: _s, payments: _p, refunds: _r, ...rest } = r;
+    const { assignments: _a, allowedStatuses: _s, payments: _p, refunds: _r, legalHold: _h, ...rest } = r;
     return rest;
   }
   const money = has(user, ...REFUND_ROLES) ? { payments: refundablePayments(r), refunds: load().refunds.filter((x) => x.request.id === r.id) } : {};
@@ -512,6 +512,7 @@ route("POST", "/requests", ({ body: b }) => {
     client: { id: user.id, name: nameOf(user), email: user.email },
     progress: null,
     version: 1,
+    contentErasedAt: null,
     answers: input.answers ?? {},
     statusHistory: [],
     attachments: [],
@@ -613,6 +614,19 @@ route("POST", "/requests/:id/messages", ({ params, body: b }) => {
   save();
   return json(201, m);
 });
+
+for (const method of ["POST", "DELETE"] as const)
+  route(method, "/requests/:id/legal-hold", ({ params, body: b }) => {
+    const user = requireRole(["legal_officer"]);
+    const r = findRequest(params[0], user);
+    if (!!r.legalHold === (method === "POST")) throw new HttpError(409, r.legalHold ? "This request is already on hold" : "This request is not on hold", "LEGAL_HOLD_UNCHANGED");
+    const reason = body<{ reason?: string }>(b)?.reason?.trim() ?? "";
+    if (method === "POST" && reason.length < 5) throw new HttpError(400, "Give the reason", "VALIDATION_ERROR");
+    r.legalHold = method === "POST" ? { since: now(), reason } : null;
+    r.version++;
+    save();
+    return json(200, view(r, user));
+  });
 
 route("POST", "/requests/:id/status", ({ params, body: b }) => {
   const user = requireStaff();

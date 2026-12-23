@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, type Browser, type Page } from "@playwright/test";
@@ -102,12 +103,20 @@ export async function joinStaff(page: Page, link: string, email: string, passwor
   return setUpTwoFactor(page, password);
 }
 
-/** Nothing may scroll sideways on a small phone. */
+/** Nothing may scroll sideways on a small phone, and everyone must be able to use the page. */
 export async function fitsPhone(page: Page, path: string, width = 360) {
   await page.setViewportSize({ width, height: 760 });
   await page.goto(path);
   // Loaded means a heading and no placeholder left. Not "networkidle": cancelled link prefetches can keep it from ever coming.
   await expect(page.locator("main").getByRole("heading").first()).toBeVisible();
   await expect(page.locator("main .skeleton")).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width}px`).toBeLessThanOrEqual(width);
+  expect.soft(await page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width}px`).toBeLessThanOrEqual(width);
+  await accessible(page, path);
+}
+
+/** Labels, contrast, structure and target size on the current page, against WCAG 2.2 AA. */
+export async function accessible(page: Page, name: string) {
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  const found = violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(" ")} (${n.any[0]?.message ?? v.help})`));
+  expect.soft(found, `accessibility of ${name}`).toEqual([]);
 }

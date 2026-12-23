@@ -46,7 +46,7 @@ function Header({ area }: { area: Area }) {
             <Link href="/" className="brand" aria-label="Parakletus Publishing website">
               <Image src={logo} alt="" width={36} height={36} />
               <span className="brand__name" style={{ fontSize: "1.25rem" }}>
-                Parakletus
+                Parakletus{" "}
                 <small>Publishing</small>
               </span>
             </Link>

@@ -95,3 +95,24 @@ test("finance work through a payment that doesn't add up", async ({ page }) => {
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download CSV" }).click()]);
   expect(download.suggestedFilename()).toMatch(/\.csv$/);
 });
+
+test("public pages fit a phone and pass the accessibility checks", async ({ page }) => {
+  test.setTimeout(90_000);
+  for (const path of ["/", "/services", "/institutions", "/doi", "/about", "/contact", "/request", "/login", "/register", "/policies/privacy"]) await fitsPhone(page, path);
+});
+
+test("signing in needs no mouse", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Reset demo data" }).focus(); // the demo banner comes first
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeInViewport();
+  await page.getByLabel("Email").focus();
+  await page.keyboard.type("client@demo.parakletus.test");
+  await page.keyboard.press("Tab");
+  // The password box may be preceded by its "forgot password" link.
+  for (let i = 0; i < 3 && !(await page.getByLabel("Password", { exact: true }).evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press("Tab");
+  await page.keyboard.type(PASSWORD);
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/\/portal/);
+});

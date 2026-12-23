@@ -115,6 +115,9 @@ export const api = {
     message: (id: string, body: string) =>
       apiFetch<Message>(`/requests/${encodeURIComponent(id)}/messages`, { method: "POST", body: { body } }),
     // Staff only
+    placeHold: (id: string, reason: string) =>
+      apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}/legal-hold`, { method: "POST", body: { reason } }),
+    liftHold: (id: string) => apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}/legal-hold`, { method: "DELETE" }),
     setStatus: (id: string, status: RequestStatus, note: string | undefined, version: number) =>
       apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}/status`, { method: "POST", body: { status, note, version } }),
     setMilestones: (id: string, milestones: { title: string; weight: number; dueDate?: string }[], version: number) =>

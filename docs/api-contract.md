@@ -91,6 +91,8 @@ interface RequestSummary {
 }
 interface RequestDetail extends RequestSummary {
   version: number;                     // goes up on every change; see STALE_VERSION below
+  contentErasedAt: string | null;      // files, messages and answers were deleted under the retention schedule
+  legalHold?: { since: string; reason: string } | null;   // staff viewers only
   answers: Record<string, unknown>;
   statusHistory: { status: RequestStatus; note: string | null; at: string; by: string }[];
   attachments: Attachment[]; quotations: Quotation[]; agreement: Agreement | null;
@@ -116,6 +118,7 @@ interface Milestone { id: string; title: string; weight: number; dueDate: string
 - `GET /attachments/:id/download` → file stream (only when scanStatus is clean or skipped)
 - `POST /requests/:id/messages` `{ body }` → `Message`
 - Staff only: `POST /requests/:id/status` `{ status, note? }` → `RequestDetail` (server checks allowed transitions; cannot skip payment/agreement/QA gates)
+- Legal: `POST /requests/:id/legal-hold` `{ reason }`, `DELETE /requests/:id/legal-hold` → `RequestDetail` (while on, nothing about the request is deleted; `LEGAL_HOLD_UNCHANGED`)
 - Operations manager: `POST /requests/:id/assignments` `{ userId, role: "consultant" | "publishing_specialist" | "qa_reviewer" }` → `Assignment` (the user must hold that role; `ALREADY_ASSIGNED`, `INVALID_ASSIGNEE`) ; `DELETE /assignments/:id` → 204
   `interface Assignment { id; requestId; user: { id; name; email }; role; assignedAt }`. Only an assigned `qa_reviewer` who is not also the consultant can pass or return QA.
 - Staff only: `POST /requests/:id/milestones` `{ milestones: { title, weight, dueDate? }[] }` → `Milestone[]` (weights sum to 100; refused with `MILESTONES_STARTED` once any milestone has started) ; `PATCH /milestones/:id` `{ status }` → `Milestone`

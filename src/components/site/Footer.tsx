@@ -74,8 +74,11 @@ export default function Footer() {
             </p>
             <p>© {new Date().getFullYear()} Parakletus Publishing. All rights reserved.</p>
           </div>
-          <Link href="/barcode-gen" className="colophon__barcode" aria-label="Make an ISBN barcode for your book">
-            <Barcode code13="9789780000004" title="Decorative barcode linking to the ISBN barcode tool" />
+          <Link href="/barcode-gen" className="colophon__barcode">
+            <span className="sr-only">Make an ISBN barcode for your book</span>
+            <span aria-hidden="true">
+              <Barcode code13="9789780000004" title="Decorative barcode linking to the ISBN barcode tool" />
+            </span>
           </Link>
         </div>
       </div>

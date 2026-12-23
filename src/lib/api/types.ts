@@ -184,6 +184,10 @@ export interface StatusHistoryEntry {
 export interface RequestDetail extends RequestSummary {
   /** Goes up on every change. Sent back with an edit so a stale page can't overwrite a newer one. */
   version: number;
+  /** Set once files, messages and answers were deleted under the retention schedule. */
+  contentErasedAt: string | null;
+  /** Staff viewers only. While on, nothing about the request is deleted. */
+  legalHold?: { since: string; reason: string } | null;
   answers: Record<string, unknown>;
   statusHistory: StatusHistoryEntry[];
   attachments: Attachment[];

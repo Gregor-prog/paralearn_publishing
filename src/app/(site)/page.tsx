@@ -85,7 +85,7 @@ export default function Home() {
       </section>
 
       {/* What we publish */}
-      <div className="genres" aria-label={`We publish: ${GENRES.join(", ")}`}>
+      <div className="genres" role="img" aria-label={`We publish: ${GENRES.join(", ")}`}>
         <div className="genres__track" aria-hidden="true">
           {[...GENRES, ...GENRES, ...GENRES, ...GENRES].map((g, i) => (
             <span key={i}>{g}</span>

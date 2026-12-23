@@ -18,6 +18,7 @@ import { useApi } from "@/lib/useApi";
 import AssignmentsPanel from "./AssignmentsPanel";
 import MilestonesEditor from "./MilestonesEditor";
 import NextInstalment from "./NextInstalment";
+import LegalHold from "./LegalHold";
 import QuotationEditor from "./QuotationEditor";
 import { RefundsPanel } from "./Refunds";
 import StatusChanger from "./StatusChanger";
@@ -62,6 +63,12 @@ export default function StaffRequestDetail({ id }: { id: string }) {
         title={r.title}
         actions={<StatusBadge status={r.status} staff />}
       />
+
+      {r.contentErasedAt && (
+        <p className="form-note form-note--info" style={{ display: "block", marginBottom: 32 }}>
+          The files, messages and form answers for this project were deleted on {formatDate(r.contentErasedAt)} under our retention schedule. The agreement and invoices are kept.
+        </p>
+      )}
 
       <div className="detail-grid">
         <div>
@@ -170,6 +177,8 @@ export default function StaffRequestDetail({ id }: { id: string }) {
           </section>
 
           <RefundsPanel detail={r} onChanged={() => void reload()} />
+
+          <LegalHold detail={r} canManage={user.roles.includes("legal_officer")} onChanged={setData} />
         </div>
 
         <aside className="detail-grid__side" aria-label="Request summary">

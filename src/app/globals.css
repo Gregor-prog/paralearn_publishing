@@ -476,7 +476,6 @@ img { display: block; max-width: 100%; height: auto; }
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  opacity: 0.85;
   margin-top: 6px;
 }
 @media (max-width: 900px) {

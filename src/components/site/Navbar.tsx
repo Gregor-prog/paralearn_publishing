@@ -49,10 +49,10 @@ export default function Navbar() {
     <header className="nav">
       <a className="skip-link" href="#main">Skip to content</a>
       <div className="wrap nav__inner">
-        <Link href="/" className="brand" aria-label="Parakletus Publishing, home">
+        <Link href="/" className="brand" aria-label="Parakletus Publishing · Port Harcourt, home">
           <Image src={logo} alt="" width={40} height={40} priority />
           <span className="brand__name">
-            Parakletus
+            Parakletus{" "}
             <small>Publishing · Port Harcourt</small>
           </span>
         </Link>
