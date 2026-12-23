@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { AppTitle, Empty, ErrorNote, Loading } from "@/components/ui/bits";
 import { Arrow } from "@/components/ui/Arrow";
+import { errorMessage } from "@/lib/api/client";
 import { api } from "@/lib/api/endpoints";
-import { formatNaira } from "@/lib/format";
-import { ALL_STATUSES, hasRole, OVERVIEW_ROLES, STATUS } from "@/lib/status";
+import { formatNaira, pluralise } from "@/lib/format";
+import { ALL_STATUSES, hasRole, JOB_ROLES, OVERVIEW_ROLES, STATUS } from "@/lib/status";
 import { useApi } from "@/lib/useApi";
 import { useSession } from "@/components/portal/Session";
 import RequestRow from "@/components/portal/RequestRow";
@@ -50,6 +52,35 @@ function MyWork() {
   );
 }
 
+function StuckJobs({ count, canRetry, onRetried }: { count: number; canRetry: boolean; onRetried: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const retry = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.admin.retryJobs();
+      onRetried();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="form-note form-note--error" role="alert" style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between", marginBottom: 32 }}>
+      <span>
+        {pluralise(count, "background job")} (emails, agreement PDFs or payment checks) {count === 1 ? "keeps" : "keep"} failing. {error}
+      </span>
+      {canRetry && (
+        <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => void retry()}>
+          {busy ? "Retrying…" : "Try again now"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function BusinessOverview() {
   const { user } = useSession();
   const { data, error, loading, reload } = useApi(() => Promise.all([api.admin.overview(), api.requests.list({ pageSize: 6 })]), []);
@@ -79,6 +110,8 @@ function BusinessOverview() {
           </Link>
         }
       />
+
+      {o.stuckJobs > 0 && <StuckJobs count={o.stuckJobs} canRetry={hasRole(user, JOB_ROLES)} onRetried={() => void reload()} />}
 
       <section className="panel" aria-labelledby="o-today">
         <h2 id="o-today" className="sr-only">At a glance</h2>

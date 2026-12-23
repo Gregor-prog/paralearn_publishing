@@ -103,7 +103,7 @@ export const api = {
     unassign: (assignmentId: string) => apiFetch<void>(`/assignments/${encodeURIComponent(assignmentId)}`, { method: "DELETE" }),
     nextInvoice: (id: string) => apiFetch<Invoice>(`/requests/${encodeURIComponent(id)}/invoices/next`, { method: "POST" }),
     create: (input: CreateRequestInput) => apiFetch<RequestDetail>("/requests", { method: "POST", body: input }),
-    update: (id: string, patch: { title?: string; answers?: Record<string, unknown>; deadline?: string | null }) =>
+    update: (id: string, patch: { title?: string; answers?: Record<string, unknown>; deadline?: string | null; version?: number }) =>
       apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}`, { method: "PATCH", body: patch }),
     submit: (id: string) => apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}/submit`, { method: "POST" }),
     upload: (id: string, file: File, kind: Attachment["kind"] = "brief") => {
@@ -115,13 +115,13 @@ export const api = {
     message: (id: string, body: string) =>
       apiFetch<Message>(`/requests/${encodeURIComponent(id)}/messages`, { method: "POST", body: { body } }),
     // Staff only
-    setStatus: (id: string, status: RequestStatus, note?: string) =>
-      apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}/status`, { method: "POST", body: { status, note } }),
-    setMilestones: (id: string, milestones: { title: string; weight: number; dueDate?: string }[]) =>
-      apiFetch<Milestone[]>(`/requests/${encodeURIComponent(id)}/milestones`, { method: "POST", body: { milestones } }),
+    setStatus: (id: string, status: RequestStatus, note: string | undefined, version: number) =>
+      apiFetch<RequestDetail>(`/requests/${encodeURIComponent(id)}/status`, { method: "POST", body: { status, note, version } }),
+    setMilestones: (id: string, milestones: { title: string; weight: number; dueDate?: string }[], version: number) =>
+      apiFetch<Milestone[]>(`/requests/${encodeURIComponent(id)}/milestones`, { method: "POST", body: { milestones, version } }),
     createQuotation: (
       id: string,
-      input: { items: QuotationItem[]; paymentPlan: PaymentPlanItem[]; validUntil: string; notes?: string },
+      input: { items: QuotationItem[]; paymentPlan: PaymentPlanItem[]; validUntil: string; notes?: string; version?: number },
     ) => apiFetch<Quotation>(`/requests/${encodeURIComponent(id)}/quotations`, { method: "POST", body: input }),
   },
 
@@ -166,6 +166,8 @@ export const api = {
   },
 
   admin: {
+    /** Try every background job that keeps failing again now. */
+    retryJobs: () => apiFetch<{ retried: number }>("/admin/jobs/retry", { method: "POST" }),
     overview: () => apiFetch<AdminOverview>("/admin/overview"),
     clients: (q: { q?: string; page?: number; pageSize?: number } = {}) => apiFetch<Paged<User>>("/admin/clients", { query: q }),
   },

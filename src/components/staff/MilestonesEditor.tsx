@@ -47,6 +47,7 @@ export default function MilestonesEditor({ detail, onChanged }: { detail: Reques
       await api.requests.setMilestones(
         detail.id,
         rows.map((row, i) => ({ title: row.title.trim(), weight: weights[i], dueDate: row.due ? lagosDateToIso(row.due) : undefined })),
+        detail.version,
       );
       // The endpoint returns only the new milestones; reload the request so progress and status stay in sync.
       onChanged(await api.requests.get(detail.id));

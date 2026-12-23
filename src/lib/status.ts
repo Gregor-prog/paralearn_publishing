@@ -147,6 +147,7 @@ export const CLIENTS_ROLES: Role[] = ["cx_officer", "operations_manager", "finan
 export const REFUND_ROLES: Role[] = ["finance_officer", "operations_manager", "executive", "auditor"];
 /** Paystack checks and their exceptions; only finance acts on them. */
 export const FINANCE_ROLES: Role[] = ["finance_officer", "operations_manager", "executive", "auditor"];
+export const JOB_ROLES: Role[] = ["system_admin", "operations_manager"];
 export const EXPORT_ROLES: Role[] = ["finance_officer", "executive", "auditor"];
 
 export function hasRole(u: Pick<User, "roles">, roles: Role[]): boolean {

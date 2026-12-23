@@ -131,8 +131,15 @@ function recomputeProgress(r: RequestDetail) {
   };
 }
 
+/** Same answer as the backend for an edit made from an out-of-date page. */
+function assertCurrent(r: RequestDetail, version: number | undefined) {
+  if (version !== undefined && version !== r.version)
+    throw new HttpError(409, "This request has changed since you opened it. Reload the page, then try again.", "STALE_VERSION");
+}
+
 function setStatus(r: RequestDetail, status: RequestStatus, by: string, note: string | null = null) {
   r.status = status;
+  r.version++;
   r.updatedAt = now();
   r.statusHistory.push({ status, note, at: r.updatedAt, by });
 }
@@ -504,6 +511,7 @@ route("POST", "/requests", ({ body: b }) => {
     updatedAt: now(),
     client: { id: user.id, name: nameOf(user), email: user.email },
     progress: null,
+    version: 1,
     answers: input.answers ?? {},
     statusHistory: [],
     attachments: [],
@@ -532,7 +540,9 @@ route("PATCH", "/requests/:id", ({ params, body: b }) => {
   const user = requireUser();
   const r = findRequest(params[0], user);
   if (r.status !== "draft") throw new HttpError(409, "Only drafts can be edited.", "NOT_DRAFT");
-  const patch = body<{ title?: string; answers?: Record<string, unknown>; deadline?: string | null }>(b);
+  const patch = body<{ title?: string; answers?: Record<string, unknown>; deadline?: string | null; version?: number }>(b);
+  assertCurrent(r, patch.version);
+  r.version++;
   if (patch.title !== undefined) r.title = patch.title;
   if (patch.answers !== undefined) r.answers = patch.answers;
   if (patch.deadline !== undefined) r.deadline = patch.deadline;
@@ -544,6 +554,7 @@ route("PATCH", "/requests/:id", ({ params, body: b }) => {
 route("POST", "/requests/:id/submit", ({ params }) => {
   const user = requireUser();
   const r = findRequest(params[0], user);
+  if (r.status === "submitted") return json(200, r);
   if (r.status !== "draft") throw new HttpError(409, "This request has already been submitted.", "NOT_DRAFT");
   setStatus(r, "submitted", nameOf(user));
   save();
@@ -606,7 +617,8 @@ route("POST", "/requests/:id/messages", ({ params, body: b }) => {
 route("POST", "/requests/:id/status", ({ params, body: b }) => {
   const user = requireStaff();
   const r = findRequest(params[0], user);
-  const { status, note } = body<{ status?: RequestStatus; note?: string }>(b);
+  const { status, note, version } = body<{ status?: RequestStatus; note?: string; version?: number }>(b);
+  assertCurrent(r, version);
   if (!status || !allowedNextStatuses(r.status, r.statusHistory).includes(status)) {
     throw new HttpError(409, `Can't move from ${r.status} to ${status}.`, "INVALID_TRANSITION");
   }
@@ -619,7 +631,8 @@ route("POST", "/requests/:id/status", ({ params, body: b }) => {
 route("POST", "/requests/:id/milestones", ({ params, body: b }) => {
   const user = requireStaff();
   const r = findRequest(params[0], user);
-  const { milestones = [] } = body<{ milestones?: { title: string; weight: number; dueDate?: string }[] }>(b);
+  const { milestones = [], version } = body<{ milestones?: { title: string; weight: number; dueDate?: string }[]; version?: number }>(b);
+  assertCurrent(r, version);
   if (!milestones.length) throw new HttpError(400, "Add at least one milestone.", "VALIDATION_FAILED");
   if (milestones.some((m) => !m.title?.trim() || !Number.isInteger(m.weight) || m.weight <= 0)) {
     throw new HttpError(400, "Every milestone needs a title and a whole-number weight above zero.", "VALIDATION_FAILED");
@@ -631,6 +644,7 @@ route("POST", "/requests/:id/milestones", ({ params, body: b }) => {
   }
   r.milestones = milestones.map((m) => ({ id: mockId("ms"), title: m.title.trim(), weight: m.weight, dueDate: m.dueDate ?? null, status: "pending" as const }));
   recomputeProgress(r);
+  r.version++;
   r.updatedAt = now();
   save();
   // Like the backend, return only the milestones.
@@ -659,7 +673,8 @@ route("POST", "/requests/:id/quotations", ({ params, body: b }) => {
   if (!["under_review", "awaiting_clarification", "quotation_available", "submitted"].includes(r.status)) {
     throw new HttpError(409, "A quotation can only be sent while the request is being reviewed.", "INVALID_STATE");
   }
-  const input = body<{ items?: { description: string; amountKobo: number }[]; paymentPlan?: { label: string; percent: number }[]; validUntil?: string; notes?: string }>(b);
+  const input = body<{ items?: { description: string; amountKobo: number }[]; paymentPlan?: { label: string; percent: number }[]; validUntil?: string; notes?: string; version?: number }>(b);
+  assertCurrent(r, input.version);
   const items = input.items ?? [];
   const plan = input.paymentPlan ?? [];
   if (!items.length || items.some((i) => !i.description?.trim() || !Number.isInteger(i.amountKobo) || i.amountKobo <= 0)) {
@@ -871,6 +886,7 @@ route("GET", "/admin/overview", () => {
     awaitingReview: requestsByStatus.submitted + requestsByStatus.under_review,
     awaitingPayment: requestsByStatus.awaiting_payment,
     overdueMilestones: reqs.flatMap((r) => r.milestones).filter((m) => m.status !== "done" && m.dueDate && new Date(m.dueDate).getTime() < Date.now()).length,
+    stuckJobs: 0,
     invoicedKobo: invoices.reduce((s, i) => s + i.amountKobo, 0),
     collectedKobo: invoices.reduce((s, i) => s + i.paidKobo - i.refundedKobo, 0),
   });

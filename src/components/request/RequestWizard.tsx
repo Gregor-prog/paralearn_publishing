@@ -30,6 +30,10 @@ interface WizardState {
   step: number;
   furthest: number;
   draftId: string | null;
+  /** The draft's version as last read, so an older tab can't save over a newer one. */
+  draftVersion?: number;
+  /** Identifies this submission: if the reply is lost, trying again doesn't make a second request. */
+  submitKey?: string;
   uploaded: Pick<Attachment, "id" | "fileName" | "sizeBytes">[];
 }
 
@@ -73,6 +77,17 @@ function writeStore(s: WizardState) {
   }
 }
 
+function newKey(): string {
+  return Array.from(window.crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function saveError(err: unknown): string {
+  // Reloading would only bring this tab's older copy back, so send them to the saved one.
+  if (err instanceof ApiError && err.code === "STALE_VERSION")
+    return "This draft was changed in another tab or on another device. Open it again from Requests in your portal to get the latest version.";
+  return errorMessage(err);
+}
+
 export function clearStoredRequest() {
   try {
     window.sessionStorage.removeItem(STORE_KEY);
@@ -92,6 +107,7 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
   const [busy, setBusy] = useState<null | "save" | "submit" | "upload">(null);
   const [note, setNote] = useState<{ kind: "ok" | "error" | "info"; text: string } | null>(null);
   const [submitted, setSubmitted] = useState<RequestDetail | null>(null);
+  const [sentEarlier, setSentEarlier] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -126,6 +142,7 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
             deadline: isoToLagosDate(r.deadline),
             answers: r.answers ?? {},
             draftId: r.id,
+            draftVersion: r.version,
             uploaded: r.attachments.map((a) => ({ id: a.id, fileName: a.fileName, sizeBytes: a.sizeBytes })),
             step: 1,
             furthest: 99,
@@ -280,7 +297,8 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
       deadline: s.deadline ? lagosDateToIso(s.deadline) : undefined,
     };
     if (s.draftId) {
-      await api.requests.update(s.draftId, { ...payload, deadline: payload.deadline ?? null });
+      const saved = await api.requests.update(s.draftId, { ...payload, deadline: payload.deadline ?? null, version: s.draftVersion });
+      update({ draftVersion: saved.version });
       return s.draftId;
     }
     if (!allDeclared(s)) {
@@ -294,7 +312,7 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
       marketingOptIn: s.marketingOptIn,
       submit: false,
     });
-    update({ draftId: created.id });
+    update({ draftId: created.id, draftVersion: created.version });
     return created.id;
   };
 
@@ -315,7 +333,7 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
       const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", hour: "2-digit", minute: "2-digit" }).format(new Date());
       setNote({ kind: "ok", text: `Draft saved to your account at ${t}. Find it under Requests in your portal.` });
     } catch (err) {
-      setNote({ kind: "error", text: errorMessage(err) });
+      setNote({ kind: "error", text: saveError(err) });
     } finally {
       setBusy(null);
     }
@@ -342,7 +360,7 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
       update((s) => ({ uploaded: [...s.uploaded, ...added], draftId: id }));
       setNote({ kind: "ok", text: `${added.length === 1 ? "File" : `${added.length} files`} uploaded. We scan every file before anyone opens it.` });
     } catch (err) {
-      setNote({ kind: "error", text: errorMessage(err) });
+      setNote({ kind: "error", text: saveError(err) });
     } finally {
       setBusy(null);
     }
@@ -367,14 +385,19 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
       const declarations: Declarations = { privacy: true, terms: true, authority: true, integrity: true };
       let result: RequestDetail;
       if (state.draftId) {
-        await api.requests.update(state.draftId, {
+        const saved = await api.requests.update(state.draftId, {
           title: state.title.trim(),
           answers: state.answers,
           deadline: state.deadline ? lagosDateToIso(state.deadline) : null,
+          version: state.draftVersion,
         });
+        update({ draftVersion: saved.version });
         result = await api.requests.submit(state.draftId);
       } else {
+        const submitKey = state.submitKey ?? newKey();
+        update({ submitKey });
         result = await api.requests.create({
+          submitKey,
           serviceSlug: state.serviceSlug,
           title: state.title.trim(),
           answers: state.answers,
@@ -389,7 +412,17 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) return; // redirected to sign in; answers are stored
-      setNote({ kind: "error", text: errorMessage(err) });
+      if (err instanceof ApiError && err.code === "NOT_DRAFT" && state.draftId) {
+        // An earlier try went through, but its answer never reached this page.
+        const sent = await api.requests.get(state.draftId).catch(() => null);
+        if (sent) {
+          clearStoredRequest();
+          setSentEarlier(true);
+          setSubmitted(sent);
+          return;
+        }
+      }
+      setNote({ kind: "error", text: saveError(err) });
     } finally {
       setBusy(null);
     }
@@ -436,6 +469,11 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
             A consultant will review your brief and reply in your portal, usually within two business days. You&apos;ll get a
             written quotation before any work or payment.
           </p>
+          {sentEarlier && (
+            <p className="form-note form-note--info" style={{ display: "block", marginBottom: 28 }}>
+              We had already received this request. If you changed anything since, it isn&apos;t included: send us a message from the request page.
+            </p>
+          )}
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <Link href={`/portal/requests/${submitted.id}`} className="btn btn--primary">
               Track this request <Arrow />

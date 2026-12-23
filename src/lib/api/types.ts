@@ -182,6 +182,8 @@ export interface StatusHistoryEntry {
 }
 
 export interface RequestDetail extends RequestSummary {
+  /** Goes up on every change. Sent back with an edit so a stale page can't overwrite a newer one. */
+  version: number;
   answers: Record<string, unknown>;
   statusHistory: StatusHistoryEntry[];
   attachments: Attachment[];
@@ -241,6 +243,8 @@ export interface CreateRequestInput {
   declarations: Declarations;
   marketingOptIn?: boolean;
   submit: boolean;
+  /** Makes a retry safe: the same key and content returns the request already made. */
+  submitKey?: string;
 }
 
 // ---------- Commercial ----------
@@ -413,6 +417,8 @@ export interface AdminOverview {
   awaitingReview: number;
   awaitingPayment: number;
   overdueMilestones: number;
+  /** Background jobs (emails, PDFs, checks) that keep failing. */
+  stuckJobs: number;
   invoicedKobo: number;
   collectedKobo: number;
 }

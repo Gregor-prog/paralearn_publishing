@@ -38,7 +38,7 @@ export default function StatusChanger({ detail, onChanged }: { detail: RequestDe
     }
     setBusy(true);
     try {
-      const r = await api.requests.setStatus(detail.id, status, note.trim() || undefined);
+      const r = await api.requests.setStatus(detail.id, status, note.trim() || undefined, detail.version);
       setStatus("");
       setNote("");
       onChanged(r);

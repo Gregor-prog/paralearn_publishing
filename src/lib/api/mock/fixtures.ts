@@ -43,7 +43,7 @@ export interface MockDb {
   staffMeta: Record<string, { status: "active" | "suspended"; lastLoginAt: string | null }>;
 }
 
-export const MOCK_DB_VERSION = 8;
+export const MOCK_DB_VERSION = 9;
 
 
 const DAY = 86_400_000;
@@ -281,6 +281,7 @@ export function createSeed(): MockDb {
     updatedAt: at(created),
     client: who,
     progress: null,
+    version: 1,
     answers: {},
     statusHistory: [],
     attachments: [],

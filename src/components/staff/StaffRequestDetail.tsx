@@ -93,6 +93,7 @@ export default function StaffRequestDetail({ id }: { id: string }) {
             {quoting ? (
               <>
                 <QuotationEditor
+                  version={r.version}
                   requestId={r.id}
                   previous={latestQuote}
                   onSent={() => {

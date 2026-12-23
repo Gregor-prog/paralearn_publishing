@@ -90,6 +90,7 @@ interface RequestSummary {
   progress: { completedMilestones: number; totalMilestones: number; percent: number } | null; // percent from milestone weights only
 }
 interface RequestDetail extends RequestSummary {
+  version: number;                     // goes up on every change; see STALE_VERSION below
   answers: Record<string, unknown>;
   statusHistory: { status: RequestStatus; note: string | null; at: string; by: string }[];
   attachments: Attachment[]; quotations: Quotation[]; agreement: Agreement | null;
@@ -105,9 +106,10 @@ interface Attachment { id: string; fileName: string; sizeBytes: number; contentT
 interface Message { id: string; body: string; author: { id: string; name: string; staff: boolean }; createdAt: string }
 interface Milestone { id: string; title: string; weight: number; dueDate: string | null; status: "pending" | "in_progress" | "done" }
 ```
-- `POST /requests` `{ serviceSlug, title, answers, deadline?, declarations: { privacy: true, terms: true, authority: true, integrity: true }, marketingOptIn?: boolean, submit: boolean }` → `RequestDetail` (status `draft` or `submitted`)
-- `PATCH /requests/:id` (draft only) `{ title?, answers?, deadline? }` → `RequestDetail` (`deadline: null` clears it)
-- `POST /requests/:id/submit` → `RequestDetail`
+- `POST /requests` `{ serviceSlug, title, answers, deadline?, declarations: { privacy: true, terms: true, authority: true, integrity: true }, marketingOptIn?: boolean, submit: boolean, submitKey?: string }` → `RequestDetail` (status `draft` or `submitted`). `submitKey` (16 to 64 letters, digits, `-`, `_`) makes a retry safe: the same key and content returns the request already made; the same key with other content is `409 SUBMIT_KEY_REUSED`.
+- `PATCH /requests/:id` (draft only) `{ title?, answers?, deadline?, version? }` → `RequestDetail` (`deadline: null` clears it)
+- Draft edits, `POST …/status`, `POST …/milestones` and `POST …/quotations` accept the request's `version` as last read, and answer `409 STALE_VERSION` if someone has changed the request since
+- `POST /requests/:id/submit` → `RequestDetail` (repeating it on a request that is already `submitted` changes nothing)
 - `GET /requests?status=&q=` → paged `RequestSummary` (clients: own; staff: all they may see)
 - `GET /requests/:id` → `RequestDetail`
 - `POST /requests/:id/attachments` multipart `file` (+ `kind`) → `Attachment`. Max 25 MB; pdf, docx, doc, xlsx, xls, csv, sav, dta, txt, zip, png, jpg.
@@ -190,7 +192,8 @@ interface PaymentException { id: string; reference: string; status: "open" | "re
 - `GET /policies/:key` → `{ key, title, version, publishedAt, content }` (markdown)
 
 ## Staff overview
-- `GET /admin/overview` → `{ requestsByStatus: Record<RequestStatus, number>, awaitingReview: number, awaitingPayment: number, overdueMilestones: number, invoicedKobo: number, collectedKobo: number }`
+- `GET /admin/overview` → `{ requestsByStatus: Record<RequestStatus, number>, awaitingReview: number, awaitingPayment: number, overdueMilestones: number, stuckJobs: number, invoicedKobo: number, collectedKobo: number }`
+- Background jobs that keep failing (emails, PDFs, payment checks; system admin, operations): `GET /admin/jobs` → `{ id, type, givenUp: boolean, attempts, lastError, createdAt, nextAttemptAt: string | null }[]`; `POST /admin/jobs/retry` → `{ retried: number }`. Jobs retry by themselves for about two days.
 - `GET /admin/clients?q=` → paged `User` (staff with CRM access)
 
 ## Staff accounts (Team)

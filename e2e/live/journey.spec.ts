@@ -94,6 +94,50 @@ test("staff sign in with a password and a code", async ({ browser }) => {
   await again.page.context().close();
 });
 
+/** The request form, from choosing a service to the optional documents step. */
+async function fillRequest(page: Page, title: string) {
+  await page.goto("/request");
+  await page.getByRole("radio", { name: /Dissertation support/i }).check();
+  await nextStep(page, "Your project");
+  await page.getByLabel("Project title").fill(title);
+  await nextStep(page, "About your study");
+  await page.getByLabel("Academic level").selectOption("masters");
+  await page.getByLabel("Discipline / field of study").fill("Public health");
+  await page.getByLabel("Institution").fill("University of Port Harcourt");
+  await nextStep(page, "Your project");
+  await page.getByLabel("Topic or working title").fill("Malaria prevention practices among pregnant women");
+  await page.getByLabel("Methodology", { exact: true }).first().selectOption("quantitative");
+  await page.getByLabel("Referencing style").selectOption("apa7");
+  await page.getByRole("checkbox", { name: "Results / analysis" }).check();
+  await nextStep(page, "Timeline and files");
+  await nextStep(page, "Declarations");
+  for (const box of await page.getByRole("group", { name: "Required" }).getByRole("checkbox").all()) await box.check();
+  await nextStep(page, "Documents");
+}
+
+async function nextStep(page: Page, step: string) {
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator("#step-title")).toHaveText(step);
+}
+
+/** The server handles the next matching call, but its answer never reaches the browser. */
+async function loseReplyTo(page: Page, url: string) {
+  let lost = false;
+  await page.route(url, async (route) => {
+    if (lost || route.request().method() !== "POST") return route.continue();
+    lost = true;
+    expect((await route.fetch()).ok()).toBe(true);
+    await route.abort("connectionreset");
+  });
+}
+
+async function submitTwiceOverABadConnection(page: Page) {
+  await page.getByRole("button", { name: "Submit request" }).click();
+  await expect(page.getByText(/couldn't reach the server/)).toBeVisible();
+  await page.getByRole("button", { name: "Submit request" }).click();
+  await expect(page.getByRole("heading", { name: /Your reference is PP-\d{4}-\d{6}/ })).toBeVisible();
+}
+
 test("a client registers, confirms their email and submits a request", async () => {
   const { page } = people.client;
   await page.goto("/register");
@@ -109,34 +153,23 @@ test("a client registers, confirms their email and submits a request", async () 
   await signIn(page, CLIENT, PASSWORD);
   await page.waitForURL(/\/portal/);
 
-  await page.goto("/request");
-  const next = async (step: string) => {
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page.locator("#step-title")).toHaveText(step);
-  };
-  await page.getByRole("radio", { name: /Dissertation support/i }).check();
-  await next("Your project");
-  await page.getByLabel("Project title").fill(TITLE);
-  await next("About your study");
-  await page.getByLabel("Academic level").selectOption("masters");
-  await page.getByLabel("Discipline / field of study").fill("Public health");
-  await page.getByLabel("Institution").fill("University of Port Harcourt");
-  await next("Your project");
-  await page.getByLabel("Topic or working title").fill("Malaria prevention practices among pregnant women");
-  await page.getByLabel("Methodology", { exact: true }).first().selectOption("quantitative");
-  await page.getByLabel("Referencing style").selectOption("apa7");
-  await page.getByRole("checkbox", { name: "Results / analysis" }).check();
-  await next("Timeline and files");
-  await next("Declarations");
-  for (const box of await page.getByRole("group", { name: "Required" }).getByRole("checkbox").all()) await box.check();
-  await next("Documents");
+  await fillRequest(page, TITLE);
   await page.getByLabel("Add documents").setInputFiles({ name: "brief.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%%EOF\n") });
   await expect(page.getByRole("list", { name: "Uploaded documents" }).getByText("brief.pdf")).toBeVisible();
-  await next("Review & submit");
-  await page.getByRole("button", { name: "Submit request" }).click();
-  await expect(page.getByRole("heading", { name: /Your reference is PP-\d{4}-\d{6}/ })).toBeVisible();
+  await nextStep(page, "Review & submit");
+  await loseReplyTo(page, "**/api/v1/requests/*/submit");
+  await submitTwiceOverABadConnection(page);
+  await expect(page.getByText("We had already received this request.")).toBeVisible();
+  noSurprises(people.client, [/^409 PATCH \/api\/v1\/requests\//]);
+
+  // Again without a saved draft: still one request, not two.
+  await fillRequest(page, "Sent once, honestly");
+  await nextStep(page, "Review & submit");
+  await loseReplyTo(page, "**/api/v1/requests");
+  await submitTwiceOverABadConnection(page);
 
   await page.goto("/portal/requests");
+  await expect(page.getByRole("link", { name: /Sent once, honestly/ })).toHaveCount(1);
   await page.getByRole("link", { name: new RegExp(TITLE) }).first().click();
   await page.waitForURL(/\/portal\/requests\/[\w-]+$/);
   requestId = page.url().split("/").pop()!;
@@ -147,7 +180,13 @@ test("operations review it and send a quotation", async () => {
   const { page } = people.ops;
   await page.goto("/staff/requests");
   await expect(page.getByRole("link", { name: new RegExp(TITLE) }).first()).toBeVisible();
+  const olderTab = await page.context().newPage();
+  await olderTab.goto(staffRequest());
+  await olderTab.getByRole("radio", { name: "Under review", exact: true }).check();
   await moveTo("ops", "Under review");
+  await olderTab.getByRole("button", { name: "Move to Under review" }).click();
+  await expect(olderTab.getByText(/changed since you opened it/)).toBeVisible();
+  await olderTab.close();
   await page.getByRole("button", { name: "Create quotation" }).click();
   await page.getByLabel("Description").first().fill("Chapter 4 support");
   await page.getByLabel("Amount (₦)").first().fill("200,000");

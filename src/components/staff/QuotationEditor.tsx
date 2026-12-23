@@ -27,8 +27,10 @@ function Remove({ onClick, label, disabled }: { onClick: () => void; label: stri
 }
 
 /** Create or revise a quotation. Amounts are typed in naira and sent as integer kobo. */
-export default function QuotationEditor({ requestId, previous, onSent }: { requestId: string; previous: Quotation | undefined; onSent: () => void }) {
+export default function QuotationEditor({ requestId, version, previous, onSent }: { requestId: string; version: number; previous: Quotation | undefined; onSent: () => void }) {
   const id = useId();
+  // The request as it was when this form was filled in from it.
+  const [openedAt] = useState(version);
   const [lines, setLines] = useState<Line[]>(
     previous ? previous.items.map((i) => ({ description: i.description, naira: koboToNairaInput(i.amountKobo) })) : [{ description: "", naira: "" }],
   );
@@ -84,6 +86,7 @@ export default function QuotationEditor({ requestId, previous, onSent }: { reque
         paymentPlan: plan.map((p, i) => ({ label: p.label.trim(), percent: percents[i] })),
         validUntil: lagosDateToIso(validUntil),
         notes: notes.trim() || undefined,
+        version: openedAt,
       });
       onSent();
     } catch (err) {
