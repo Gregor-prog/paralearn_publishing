@@ -28,3 +28,7 @@ next-env.d.ts
 .idea
 .DS_Store
 *.sw?
+
+# browser tests
+/test-results/
+/playwright-report/
