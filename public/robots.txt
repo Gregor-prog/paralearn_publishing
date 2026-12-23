@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://www.parakletuspublishing.com.ng/sitemap.xml

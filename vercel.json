@@ -1,5 +1,7 @@
 {
-  "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/" }
-  ]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": null,
+  "buildCommand": null,
+  "outputDirectory": null
 }
