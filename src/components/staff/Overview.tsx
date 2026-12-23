@@ -1,16 +1,56 @@
 "use client";
 
 import Link from "next/link";
-import { AppTitle, ErrorNote, Loading } from "@/components/ui/bits";
+import { AppTitle, Empty, ErrorNote, Loading } from "@/components/ui/bits";
 import { Arrow } from "@/components/ui/Arrow";
 import { api } from "@/lib/api/endpoints";
 import { formatNaira } from "@/lib/format";
-import { ALL_STATUSES, STATUS } from "@/lib/status";
+import { ALL_STATUSES, hasRole, OVERVIEW_ROLES, STATUS } from "@/lib/status";
 import { useApi } from "@/lib/useApi";
 import { useSession } from "@/components/portal/Session";
 import RequestRow from "@/components/portal/RequestRow";
 
 export default function Overview() {
+  const { user } = useSession();
+  return hasRole(user, OVERVIEW_ROLES) ? <BusinessOverview /> : <MyWork />;
+}
+
+/** Home for roles without the business figures: the requests they can work on. */
+function MyWork() {
+  const { user } = useSession();
+  const { data, error, loading, reload } = useApi(() => api.requests.list({ pageSize: 10 }), []);
+  return (
+    <div className="wrap">
+      <AppTitle
+        kicker="Staff desk"
+        title={<>Good day, {user.firstName}.</>}
+        actions={
+          <Link href="/staff/requests" className="btn btn--primary">
+            All your requests <Arrow />
+          </Link>
+        }
+      />
+      <section className="panel" aria-labelledby="o-mine">
+        <div className="panel__head">
+          <h2 id="o-mine">Recently updated</h2>
+        </div>
+        {!data ? (
+          loading ? <Loading lines={6} label="Loading your requests" /> : <ErrorNote message={error ?? "Couldn't load your requests."} onRetry={() => void reload()} />
+        ) : data.items.length === 0 ? (
+          <Empty>Nothing yet. Requests appear here when an operations manager adds you to them.</Empty>
+        ) : (
+          <ul className="ledger">
+            {data.items.map((r) => (
+              <RequestRow key={r.id} r={r} href={`/staff/requests/${r.id}`} staff />
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function BusinessOverview() {
   const { user } = useSession();
   const { data, error, loading, reload } = useApi(() => Promise.all([api.admin.overview(), api.requests.list({ pageSize: 6 })]), []);
 

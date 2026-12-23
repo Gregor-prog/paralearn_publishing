@@ -4,10 +4,22 @@ import { useDeferredValue, useState } from "react";
 import { AppTitle, Badge, Empty, ErrorNote, Loading } from "@/components/ui/bits";
 import { api } from "@/lib/api/endpoints";
 import { formatDate } from "@/lib/format";
-import { ROLE_LABEL } from "@/lib/status";
+import { CLIENTS_ROLES, hasRole, ROLE_LABEL } from "@/lib/status";
 import { useApi } from "@/lib/useApi";
+import { useSession } from "@/components/portal/Session";
 
 export default function Clients() {
+  const { user } = useSession();
+  if (hasRole(user, CLIENTS_ROLES)) return <ClientList />;
+  return (
+    <div className="wrap">
+      <AppTitle kicker="Staff desk" title="Clients" />
+      <Empty>Your role doesn&apos;t include the client list. You can see the client on each request you work on.</Empty>
+    </div>
+  );
+}
+
+function ClientList() {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const query = useDeferredValue(q.trim());

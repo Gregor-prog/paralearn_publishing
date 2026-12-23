@@ -9,10 +9,9 @@ import { errorMessage } from "@/lib/api/client";
 import { api } from "@/lib/api/endpoints";
 import type { Refund, RequestDetail, Role, User } from "@/lib/api/types";
 import { formatDate, formatNaira, nairaToKobo } from "@/lib/format";
+import { REFUND_ROLES } from "@/lib/status";
 import { useApi } from "@/lib/useApi";
 
-/** Roles that see refunds at all; the server applies the same lists. */
-export const REFUND_READERS: Role[] = ["finance_officer", "operations_manager", "executive", "auditor"];
 
 const has = (u: User, ...roles: Role[]) => u.roles.some((r) => roles.includes(r));
 
@@ -292,7 +291,7 @@ export function RefundsPanel({ detail, onChanged }: { detail: RequestDetail; onC
 /** Every refund, with the open ones first. */
 export default function RefundsPage() {
   const { user } = useSession();
-  const allowed = has(user, ...REFUND_READERS);
+  const allowed = has(user, ...REFUND_ROLES);
   const { data, error, loading, reload } = useApi(() => (allowed ? api.refunds.list() : Promise.resolve([] as Refund[])), [allowed]);
   const open = (data ?? []).filter((r) => r.status === "requested" || r.status === "approved");
   const closed = (data ?? []).filter((r) => !open.includes(r));

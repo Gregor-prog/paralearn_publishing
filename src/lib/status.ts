@@ -141,6 +141,15 @@ export const ROLE_LABEL: Record<Role, string> = {
   auditor: "Auditor",
 };
 
+/** Who may open each staff page. The API enforces the same lists; these only decide what to show. */
+export const OVERVIEW_ROLES: Role[] = ["operations_manager", "finance_officer", "executive", "system_admin", "auditor"];
+export const CLIENTS_ROLES: Role[] = ["cx_officer", "operations_manager", "finance_officer", "executive"];
+export const REFUND_ROLES: Role[] = ["finance_officer", "operations_manager", "executive", "auditor"];
+
+export function hasRole(u: Pick<User, "roles">, roles: Role[]): boolean {
+  return u.roles.some((r) => roles.includes(r));
+}
+
 export function fullName(u: Pick<User, "firstName" | "lastName">): string {
   return `${u.firstName} ${u.lastName}`.trim();
 }

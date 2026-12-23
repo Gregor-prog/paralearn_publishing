@@ -5,7 +5,7 @@
  */
 import { CATALOGUE, DOI_UNIT_KOBO } from "@/data/catalogue";
 import { PLACEHOLDER_POLICIES, POLICY_KEYS } from "@/data/policies";
-import { allowedNextStatuses, isStaff, splitByPlan } from "@/lib/status";
+import { allowedNextStatuses, CLIENTS_ROLES, isStaff, OVERVIEW_ROLES, REFUND_ROLES, splitByPlan } from "@/lib/status";
 import type { Assignment, Attachment, Invoice, Journal, Paged, PolicyKey, Quotation, Refund, RefundablePayment, RequestDetail, RequestStatus, RequestSummary, StaffMember, User } from "../types";
 import { DEMO_PASSWORD } from "./demo";
 import { agreementText, createSeed, fakeHash, MOCK_DB_VERSION, mockId, type MockDb } from "./fixtures";
@@ -186,13 +186,12 @@ function view(r: RequestDetail, user: User): RequestDetail {
     const { assignments: _a, allowedStatuses: _s, payments: _p, refunds: _r, ...rest } = r;
     return rest;
   }
-  const money = has(user, ...REFUND_READERS) ? { payments: refundablePayments(r), refunds: load().refunds.filter((x) => x.request.id === r.id) } : {};
+  const money = has(user, ...REFUND_ROLES) ? { payments: refundablePayments(r), refunds: load().refunds.filter((x) => x.request.id === r.id) } : {};
   return { ...r, assignments: activeAssignments(r), allowedStatuses: movesFor(r, user), ...money };
 }
 
 // ---------- refunds (mirrors the backend: maker/checker, no over-refund) ----------
 
-const REFUND_READERS: User["roles"] = ["finance_officer", "operations_manager", "executive", "auditor"];
 const holds = (x: Refund) => x.status !== "rejected" && x.status !== "cancelled";
 
 /** The demo has one payment per paid invoice. */
@@ -860,7 +859,7 @@ route("GET", "/policies/:key", ({ params }) => {
 
 // Staff
 route("GET", "/admin/overview", () => {
-  requireStaff();
+  if (!has(requireStaff(), ...OVERVIEW_ROLES)) throw new HttpError(403, "Forbidden.", "FORBIDDEN");
   const reqs = load().requests;
   const requestsByStatus = Object.fromEntries(
     (["draft", "submitted", "under_review", "awaiting_clarification", "quotation_available", "awaiting_agreement", "awaiting_payment", "confirmed", "in_progress", "quality_review", "awaiting_feedback", "revision_in_progress", "completed", "on_hold", "cancelled", "disputed"] as RequestStatus[]).map((s) => [s, reqs.filter((r) => r.status === s).length]),
@@ -877,7 +876,7 @@ route("GET", "/admin/overview", () => {
 });
 
 route("GET", "/admin/clients", ({ url }) => {
-  requireStaff();
+  if (!has(requireStaff(), ...CLIENTS_ROLES)) throw new HttpError(403, "Forbidden.", "FORBIDDEN");
   const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
   const items = load()
     .users.filter((u) => !isStaff(u))
@@ -1054,7 +1053,7 @@ route("DELETE", "/assignments/:id", ({ params }) => {
 
 // Refunds
 route("GET", "/refunds", ({ url }) => {
-  requireRole(REFUND_READERS);
+  requireRole(REFUND_ROLES);
   const status = url.searchParams.get("status");
   const requestId = url.searchParams.get("requestId");
   return json(200, [...load().refunds].reverse().filter((x) => (!status || x.status === status) && (!requestId || x.request.id === requestId)));
