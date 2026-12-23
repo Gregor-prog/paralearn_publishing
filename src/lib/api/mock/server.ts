@@ -5,8 +5,9 @@
  */
 import { CATALOGUE, DOI_UNIT_KOBO } from "@/data/catalogue";
 import { PLACEHOLDER_POLICIES, POLICY_KEYS } from "@/data/policies";
-import { allowedNextStatuses, CLIENTS_ROLES, isStaff, OVERVIEW_ROLES, REFUND_ROLES, splitByPlan } from "@/lib/status";
-import type { Assignment, Attachment, Invoice, Journal, Paged, PolicyKey, Quotation, Refund, RefundablePayment, RequestDetail, RequestStatus, RequestSummary, StaffMember, User } from "../types";
+import { isoToLagosDate } from "@/lib/format";
+import { allowedNextStatuses, CLIENTS_ROLES, EXPORT_ROLES, FINANCE_ROLES, isStaff, OVERVIEW_ROLES, REFUND_ROLES, splitByPlan } from "@/lib/status";
+import type { Assignment, Attachment, Invoice, Journal, Paged, PolicyKey, Quotation, ReconciliationRun, Refund, RefundablePayment, RequestDetail, RequestStatus, RequestSummary, StaffMember, User } from "../types";
 import { DEMO_PASSWORD } from "./demo";
 import { agreementText, createSeed, fakeHash, MOCK_DB_VERSION, mockId, type MockDb } from "./fixtures";
 
@@ -1049,6 +1050,90 @@ route("DELETE", "/assignments/:id", ({ params }) => {
   r.assignments = r.assignments!.filter((a) => a.id !== params[0]);
   save();
   return json(204);
+});
+
+// Finance: reconciliation, exceptions, exports
+route("GET", "/finance/reconciliation", () => {
+  requireRole(FINANCE_ROLES);
+  const d = load();
+  // A check "runs" for a moment, like the real one in the background.
+  for (const r of d.reconciliationRuns)
+    if (r.status === "running" && Date.now() - new Date(r.startedAt).getTime() > 1500) Object.assign(r, { status: "completed", finishedAt: now() });
+  save();
+  return json(200, {
+    paymentsConfigured: true,
+    lastCompletedAt: d.reconciliationRuns.find((r) => r.status === "completed")?.finishedAt ?? null,
+    openExceptions: d.paymentExceptions.filter((e) => e.status === "open").length,
+    runs: d.reconciliationRuns.slice(0, 14),
+  });
+});
+
+route("POST", "/finance/reconciliation/runs", () => {
+  const user = requireRole(["finance_officer"]);
+  const d = load();
+  if (d.reconciliationRuns.some((r) => r.status === "running")) throw new HttpError(409, "A check is already running", "RECONCILIATION_RUNNING");
+  const paid = d.requests.flatMap((r) => r.invoices).filter((i) => i.paidKobo > 0);
+  const platform = { count: paid.length, amountKobo: paid.reduce((s, i) => s + i.paidKobo, 0) };
+  const missing = d.paymentExceptions.filter((e) => e.kind === "not_on_platform");
+  const run: ReconciliationRun = {
+    id: mockId("run"),
+    status: "running",
+    startedBy: { id: user.id, name: nameOf(user) },
+    startedAt: now(),
+    finishedAt: null,
+    periodFrom: new Date(Date.now() - 7 * 86_400_000).toISOString(),
+    periodTo: now(),
+    paystack: { count: platform.count + missing.length, amountKobo: platform.amountKobo + missing.reduce((s, e) => s + (e.actualKobo ?? 0), 0) },
+    platform,
+    other: { count: 0, amountKobo: 0 },
+    recoveredCount: 0,
+    error: null,
+  };
+  d.reconciliationRuns.unshift(run);
+  save();
+  return json(202, run);
+});
+
+route("GET", "/finance/payment-exceptions", ({ url }) => {
+  requireRole(FINANCE_ROLES);
+  const status = url.searchParams.get("status");
+  return json(200, load().paymentExceptions.filter((e) => !status || e.status === status));
+});
+
+route("POST", "/finance/payment-exceptions/:id/resolve", ({ params, body: b }) => {
+  const user = requireRole(["finance_officer"]);
+  const e = load().paymentExceptions.find((x) => x.id === params[0]);
+  if (!e) throw new HttpError(404, "Payment exception not found", "NOT_FOUND");
+  const note = body<{ note?: string }>(b).note?.trim() ?? "";
+  if (note.length < 5) throw new HttpError(400, "Say what was done", "VALIDATION_ERROR");
+  if (e.status === "resolved") throw new HttpError(409, "This has already been resolved", "EXCEPTION_RESOLVED");
+  Object.assign(e, { status: "resolved", resolvedAt: now(), resolvedBy: { id: user.id, name: nameOf(user) }, resolutionNote: note });
+  save();
+  return json(200, e);
+});
+
+/** The demo's files have fewer columns than the real ones. */
+route("GET", "/finance/exports/:report", ({ params, url }) => {
+  requireRole(EXPORT_ROLES);
+  const [from, to] = [url.searchParams.get("from") ?? "", url.searchParams.get("to") ?? ""];
+  if (!from || !to || to < from) throw new HttpError(400, "The end date is before the start date", "INVALID_PERIOD");
+  const d = load();
+  const naira = (kobo: number) => (kobo / 100).toFixed(2);
+  const cell = (v: string) => `"${(/^\s*[=+\-@]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
+  const report = params[0];
+  const invoices = d.requests.flatMap((r) => r.invoices.map((i) => ({ r, i })));
+  const inPeriod = (iso: string) => isoToLagosDate(iso) >= from && isoToLagosDate(iso) <= to;
+  let rows: string[][];
+  if (report === "refunds") {
+    rows = [["Requested", "Refund", "Status", "Amount", "Client", "Invoice"], ...d.refunds.filter((x) => inPeriod(x.requestedAt)).map((x) => [isoToLagosDate(x.requestedAt), x.reference, x.status, naira(x.amountKobo), x.client.name, x.invoice.reference])];
+  } else if (["ledger", "invoices", "payments"].includes(report)) {
+    const wanted = invoices.filter(({ i }) => inPeriod(i.issuedAt) && (report !== "payments" || i.paidKobo > 0));
+    rows = [["Issued", "Invoice", "Client", "Request", "Status", "Amount", "Paid"], ...wanted.map(({ r, i }) => [isoToLagosDate(i.issuedAt), i.reference, r.client.name, r.reference, i.status, naira(i.amountKobo), naira(i.paidKobo)])];
+  } else throw new HttpError(400, "Unknown report", "VALIDATION_ERROR");
+  return new Response(`\uFEFF${rows.map((r) => `${r.map(cell).join(",")}\r\n`).join("")}`, {
+    status: 200,
+    headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="parakletus-${report}-${from}-to-${to}.csv"` },
+  });
 });
 
 // Refunds

@@ -90,6 +90,8 @@ img { display: block; max-width: 100%; height: auto; }
   text-decoration: none;
 }
 .skip-link:focus { top: 12px; }
+/* The demo banner pushes the page down, which would bring the link into view. */
+.skip-link:not(:focus) { clip-path: inset(50%); }
 
 /* ---------- Type ---------- */
 
@@ -1396,6 +1398,7 @@ textarea.input { min-height: 168px; resize: vertical; line-height: 1.55; }
 /* Ledger: ruled rows for requests, invoices, clients */
 .ledger { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
 .ledger > li { border-bottom: 1px solid var(--rule); }
+.ledger > li > .ledger__row ~ :last-child { margin-bottom: 20px !important; } /* actions and notes under a row */
 .ledger__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: center; padding: 18px 0; color: inherit; text-decoration: none; min-height: 44px; }
 a.ledger__row:hover .ledger__title { color: var(--brand); }
 .ledger__ref { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; color: var(--ink-faint); font-variant-numeric: tabular-nums; }

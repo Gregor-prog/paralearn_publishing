@@ -110,7 +110,8 @@ async function transport(method: string, url: string, body: unknown, signal?: Ab
   });
 }
 
-export async function apiFetch<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+/** Sends a request, refreshing the session once if it has run out. Throws ApiError unless it succeeds. */
+async function request(path: string, opts: RequestOptions): Promise<Response> {
   const method = opts.method ?? "GET";
   const auth = opts.auth ?? "required";
   const url = buildUrl(path, opts.query);
@@ -135,8 +136,25 @@ export async function apiFetch<T>(path: string, opts: RequestOptions = {}): Prom
   }
 
   if (!res.ok) throw ApiError.fromBody(res.status, (await readJson(res)) as Partial<ApiErrorBody> | null);
+  return res;
+}
+
+export async function apiFetch<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  const res = await request(path, opts);
   if (res.status === 204) return undefined as T;
   return (await readJson(res)) as T;
+}
+
+/** Saves a generated file, under the name the server gives it. Unlike a plain link, a refusal is shown on the page. */
+export async function apiDownload(path: string, query?: RequestOptions["query"]): Promise<void> {
+  const res = await request(path, { query });
+  const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "download";
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 async function readJson(res: Response): Promise<unknown> {

@@ -164,6 +164,27 @@ interface Refund { id: string; reference: string; status: "requested" | "approve
 - `POST /refunds/:id/complete` `{ providerRefundId }` → `Refund` (finance; approved refunds only; writes the ledger, emails the client, sets the invoice to `refunded` once everything paid on it is refunded; `REFUND_NOT_APPROVED`, `PROVIDER_REFUND_ID_USED`)
 - `POST /refunds/:id/cancel` → `Refund` (whoever asked for it, or finance; before completion only)
 
+## Finance: Paystack reconciliation and exports
+Every day (05:00 Lagos) the server compares Paystack's transactions and refunds with its own records. A payment whose webhook was missed is credited as the webhook would have done; every other difference goes in finance's queue. New items are emailed to finance.
+```ts
+interface ReconciliationRun { id: string; status: "running" | "completed" | "failed"; startedBy: { id: string; name: string } | null;  // null: the daily run
+  startedAt: string; finishedAt: string | null; periodFrom: string | null; periodTo: string | null;
+  paystack: { count: number; amountKobo: number }; platform: { count: number; amountKobo: number };
+  other: { count: number; amountKobo: number };   // on the same Paystack account, not this platform's
+  recoveredCount: number; error: string | null; }
+interface PaymentException { id: string; reference: string; status: "open" | "resolved";
+  kind: "amount_mismatch" | "not_on_platform" | "not_on_paystack" | "payment_reversed" | "overpaid" | "refund_not_recorded" | "refund_not_on_paystack" | "refund_amount_mismatch";
+  expectedKobo: number | null; actualKobo: number | null; currency: string; detail: string;
+  request: { id: string; reference: string; title: string } | null; occurredAt: string; firstSeenAt: string; lastSeenAt: string;
+  resolvedAt: string | null; resolvedBy: { id: string; name: string } | null;   // null on a resolved item: a later check closed it
+  resolutionNote: string | null; }
+```
+- `GET /finance/reconciliation` → `{ paymentsConfigured: boolean; lastCompletedAt: string | null; openExceptions: number; runs: ReconciliationRun[] }` (latest 14; finance, operations, executive, auditor)
+- `POST /finance/reconciliation/runs` → `202 ReconciliationRun` (finance; runs in the background, poll the call above; `RECONCILIATION_RUNNING`, `PAYMENTS_NOT_CONFIGURED`)
+- `GET /finance/payment-exceptions?status=` → `PaymentException[]` (open first, at most 200; same readers)
+- `POST /finance/payment-exceptions/:id/resolve` `{ note }` → `PaymentException` (finance; records what was done, moves no money; `EXCEPTION_RESOLVED`)
+- `GET /finance/exports/:report?from=YYYY-MM-DD&to=YYYY-MM-DD` → CSV download; report is `ledger`, `invoices`, `payments` or `refunds`; Lagos days, both included, at most a year (finance, executive, auditor; `INVALID_PERIOD`). Every download is audited.
+
 ## Policies
 - `GET /policies` → `{ key: "terms" | "privacy" | "refund" | "integrity" | "ai-use" | "cookies"; title: string; version: string; publishedAt: string }[]`
 - `GET /policies/:key` → `{ key, title, version, publishedAt, content }` (markdown)

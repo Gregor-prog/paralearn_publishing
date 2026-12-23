@@ -7,7 +7,7 @@ import logo from "@/assets/logo_1.jpg";
 import { MockBanner } from "@/components/ui/MockBanner";
 import { Loading } from "@/components/ui/bits";
 import { Arrow } from "@/components/ui/Arrow";
-import { CLIENTS_ROLES, isStaff, REFUND_ROLES } from "@/lib/status";
+import { CLIENTS_ROLES, FINANCE_ROLES, isStaff, REFUND_ROLES } from "@/lib/status";
 import type { Role } from "@/lib/api/types";
 import { TwoFactorGate } from "@/components/staff/TwoFactor";
 import { SessionProvider, useSession } from "./Session";
@@ -26,6 +26,7 @@ const TABS: Record<Area, { href: string; label: string; exact?: boolean; roles?:
     { href: "/staff", label: "Overview", exact: true },
     { href: "/staff/requests", label: "Requests" },
     { href: "/staff/clients", label: "Clients", roles: CLIENTS_ROLES },
+    { href: "/staff/finance", label: "Finance", roles: FINANCE_ROLES },
     { href: "/staff/refunds", label: "Refunds", roles: REFUND_ROLES },
     { href: "/staff/team", label: "Team", roles: ["system_admin"] },
     { href: "/staff/profile", label: "Profile" },

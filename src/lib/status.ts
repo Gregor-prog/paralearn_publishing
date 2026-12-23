@@ -145,6 +145,9 @@ export const ROLE_LABEL: Record<Role, string> = {
 export const OVERVIEW_ROLES: Role[] = ["operations_manager", "finance_officer", "executive", "system_admin", "auditor"];
 export const CLIENTS_ROLES: Role[] = ["cx_officer", "operations_manager", "finance_officer", "executive"];
 export const REFUND_ROLES: Role[] = ["finance_officer", "operations_manager", "executive", "auditor"];
+/** Paystack checks and their exceptions; only finance acts on them. */
+export const FINANCE_ROLES: Role[] = ["finance_officer", "operations_manager", "executive", "auditor"];
+export const EXPORT_ROLES: Role[] = ["finance_officer", "executive", "auditor"];
 
 export function hasRole(u: Pick<User, "roles">, roles: Role[]): boolean {
   return u.roles.some((r) => roles.includes(r));

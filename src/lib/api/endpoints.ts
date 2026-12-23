@@ -1,4 +1,4 @@
-import { apiFetch } from "./client";
+import { apiDownload, apiFetch } from "./client";
 import type {
   AdminOverview,
   Assignment,
@@ -21,6 +21,10 @@ import type {
   PolicySummary,
   Quotation,
   QuotationItem,
+  FinanceReport,
+  PaymentException,
+  Reconciliation,
+  ReconciliationRun,
   Refund,
   RegisterInput,
   RequestDetail,
@@ -55,6 +59,16 @@ export const api = {
       apiFetch<void>("/auth/reset-password", { method: "POST", body: { token, password }, auth: "none" }),
     /** "optional" so public pages can ask without being bounced to /login. */
     me: (auth: "required" | "optional" = "required") => apiFetch<{ user: User }>("/auth/me", { auth }),
+  },
+
+  finance: {
+    reconciliation: () => apiFetch<Reconciliation>("/finance/reconciliation"),
+    startReconciliation: () => apiFetch<ReconciliationRun>("/finance/reconciliation/runs", { method: "POST" }),
+    exceptions: (status?: PaymentException["status"]) => apiFetch<PaymentException[]>("/finance/payment-exceptions", { query: { status } }),
+    resolveException: (id: string, note: string) =>
+      apiFetch<PaymentException>(`/finance/payment-exceptions/${encodeURIComponent(id)}/resolve`, { method: "POST", body: { note } }),
+    /** Lagos calendar days, both included. */
+    exportCsv: (report: FinanceReport, from: string, to: string) => apiDownload(`/finance/exports/${report}`, { from, to }),
   },
 
   refunds: {

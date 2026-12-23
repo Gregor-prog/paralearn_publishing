@@ -329,6 +329,63 @@ export interface Refund {
   providerRefundId: string | null;
 }
 
+// ---------- Finance ----------
+
+type CountAndAmount = { count: number; amountKobo: number };
+
+export interface ReconciliationRun {
+  id: string;
+  status: "running" | "completed" | "failed";
+  /** null: the daily check. */
+  startedBy: { id: string; name: string } | null;
+  startedAt: string;
+  finishedAt: string | null;
+  periodFrom: string | null;
+  periodTo: string | null;
+  paystack: CountAndAmount;
+  platform: CountAndAmount;
+  /** On the same Paystack account, but not this platform's. */
+  other: CountAndAmount;
+  recoveredCount: number;
+  error: string | null;
+}
+
+export interface Reconciliation {
+  paymentsConfigured: boolean;
+  lastCompletedAt: string | null;
+  openExceptions: number;
+  runs: ReconciliationRun[];
+}
+
+export interface PaymentException {
+  id: string;
+  kind:
+    | "amount_mismatch"
+    | "not_on_platform"
+    | "not_on_paystack"
+    | "payment_reversed"
+    | "overpaid"
+    | "refund_not_recorded"
+    | "refund_not_on_paystack"
+    | "refund_amount_mismatch";
+  reference: string;
+  status: "open" | "resolved";
+  expectedKobo: number | null;
+  actualKobo: number | null;
+  currency: string;
+  detail: string;
+  request: { id: string; reference: string; title: string } | null;
+  occurredAt: string;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  resolvedAt: string | null;
+  /** null on a resolved item: a later check closed it. */
+  resolvedBy: { id: string; name: string } | null;
+  resolutionNote: string | null;
+}
+
+export type FinanceReport = "ledger" | "invoices" | "payments" | "refunds";
+
 export type InvoiceWithRequest = Invoice & { request: { id: string; reference: string; title: string } };
 
 export interface PaymentVerification {

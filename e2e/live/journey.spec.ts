@@ -3,6 +3,7 @@
  * by six different people. The steps depend on each other, so they run in order and stop at the
  * first failure.
  */
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { authenticatorCode, fitsPhone, joinStaff, newPerson, noSurprises, signIn, signOut, waitForMail, type Person } from "../support/app";
 
@@ -260,6 +261,28 @@ test("finance raise the last invoice, and a refund takes two people", async () =
   for (const p of [people.finance, people.finance2, people.client]) noSurprises(p);
 });
 
+test("finance check the records against Paystack and download the ledger", async () => {
+  const { page } = people.finance;
+  await page.goto("/staff/finance");
+  await page.getByRole("button", { name: "Check now" }).click();
+  await expect(page.getByText("Totals agree").first()).toBeVisible({ timeout: 20_000 });
+  // The refund ID recorded above was never made at Paystack, and the check says so.
+  const item = page.getByRole("list", { name: "Needs attention" }).getByRole("listitem");
+  await expect(item).toHaveCount(1);
+  await expect(item).toContainText("RF_E2E_1");
+  await item.getByRole("button", { name: "Mark as resolved" }).click();
+  await item.getByLabel("What was done").fill("Test refund, confirmed by hand");
+  await item.getByRole("button", { name: "Resolve", exact: true }).click();
+  await expect(page.getByText("Everything adds up.")).toBeVisible();
+
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download CSV" }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^parakletus-ledger-\d{4}-\d{2}-01-to-\d{4}-\d{2}-\d{2}\.csv$/);
+  const csv = readFileSync(await download.path(), "utf8");
+  expect(csv).toContain("payment_received,,100000.00,NGN");
+  expect(csv).toContain("refund_issued,15000.00,,NGN");
+  noSurprises(people.finance);
+});
+
 test("operations complete the project", async () => {
   await moveTo("ops", "Completed");
   await people.client.page.reload();
@@ -273,7 +296,7 @@ test("every portal and staff page fits a small phone", async () => {
   };
   await Promise.all([
     sweep(people.client.page, ["/portal", "/portal/requests", clientRequest(), "/portal/invoices", "/portal/journals", "/portal/profile"]),
-    sweep(people.ops.page, ["/staff", "/staff/requests", staffRequest(), "/staff/clients", "/staff/refunds", "/staff/profile"]),
+    sweep(people.ops.page, ["/staff", "/staff/requests", staffRequest(), "/staff/clients", "/staff/finance", "/staff/refunds", "/staff/profile"]),
     sweep(people.admin.page, ["/staff/team"]),
   ]);
   noSurprises(people.client);

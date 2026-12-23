@@ -16,6 +16,8 @@ import type {
   RequestStatus,
   StatusHistoryEntry,
   User,
+  PaymentException,
+  ReconciliationRun,
   Refund,
 } from "../types";
 
@@ -31,6 +33,8 @@ export interface MockDb {
   journals: (Journal & { ownerId: string })[];
   payments: Record<string, string>; // paystack reference -> invoiceId
   refunds: Refund[];
+  reconciliationRuns: ReconciliationRun[]; // newest first
+  paymentExceptions: PaymentException[];
   /** Unused recovery codes by user (demo two-factor sign-in). */
   recoveryCodes: Record<string, string[]>;
   tokens: Record<string, { userId: string; kind: "verify" | "reset" }>;
@@ -39,7 +43,7 @@ export interface MockDb {
   staffMeta: Record<string, { status: "active" | "suspended"; lastLoginAt: string | null }>;
 }
 
-export const MOCK_DB_VERSION = 7;
+export const MOCK_DB_VERSION = 8;
 
 
 const DAY = 86_400_000;
@@ -428,6 +432,41 @@ export function createSeed(): MockDb {
     journals,
     payments: {},
     refunds: [],
+    reconciliationRuns: [
+      {
+        id: "demo-run-1",
+        status: "completed",
+        startedBy: null,
+        startedAt: at(0, 5),
+        finishedAt: at(0, 5),
+        periodFrom: at(-7, 5),
+        periodTo: at(0, 5),
+        paystack: { count: 3, amountKobo: 62_500_00 },
+        platform: { count: 2, amountKobo: 55_000_00 },
+        other: { count: 0, amountKobo: 0 },
+        recoveredCount: 1,
+        error: null,
+      },
+    ],
+    paymentExceptions: [
+      {
+        id: "demo-exception-1",
+        kind: "not_on_platform",
+        reference: "PP-INV-DEMO-7Q2K",
+        status: "open",
+        expectedKobo: null,
+        actualKobo: 7_500_00,
+        currency: "NGN",
+        detail: "Paystack has this payment, but the platform has no record of it.",
+        request: null,
+        occurredAt: at(-1, 14),
+        firstSeenAt: at(0, 5),
+        lastSeenAt: at(0, 5),
+        resolvedAt: null,
+        resolvedBy: null,
+        resolutionNote: null,
+      },
+    ],
     recoveryCodes: {},
     tokens: {},
     counters: { client: 131, request: 374, staff: 11 },

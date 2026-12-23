@@ -1,8 +1,9 @@
 // Local stand-in for the Paystack API, for development and browser tests only.
 //
-// It implements the three things the backend and browser touch:
+// It implements the few things the backend and browser touch:
 //   POST /transaction/initialize      (backend → Paystack)
 //   GET  /transaction/verify/:ref     (backend → Paystack)
+//   GET  /transaction, GET /refund    (backend → Paystack; the daily check)
 //   GET  /checkout/:ref               (browser; the hosted checkout page)
 //
 // Paying on the checkout page marks the transaction successful, sends a signed
@@ -34,7 +35,7 @@ if (!SECRET.startsWith("sk_test_")) {
   process.exit(1);
 }
 
-/** @type {Map<string, {reference:string, amount:number, currency:string, email:string, status:string, callbackUrl?:string, paidAt?:string}>} */
+/** @type {Map<string, {reference:string, amount:number, currency:string, email:string, status:string, callbackUrl?:string, paidAt?:string, id:number, createdAt:string}>} */
 const txs = new Map();
 let nextId = 1000;
 
@@ -48,7 +49,7 @@ async function sendWebhook(tx) {
   const raw = JSON.stringify({
     event: "charge.success",
     data: {
-      id: nextId++,
+      id: tx.id,
       status: "success",
       reference: tx.reference,
       amount: tx.amount,
@@ -124,6 +125,8 @@ const server = createServer((req, res) => {
         email: body.email,
         status: "ongoing",
         callbackUrl: body.callback_url,
+        id: nextId++,
+        createdAt: new Date().toISOString(),
       });
       return json(res, 200, {
         status: true,
@@ -143,7 +146,7 @@ const server = createServer((req, res) => {
         status: true,
         message: "Verification successful",
         data: {
-          id: 777,
+          id: tx.id,
           status: tx.status,
           reference: tx.reference,
           amount: tx.amount,
@@ -151,6 +154,27 @@ const server = createServer((req, res) => {
           paid_at: tx.paidAt ?? null,
           channel: "card",
         },
+      });
+    }
+    // Listing, for the backend's daily check. Refunds made "in the dashboard" don't exist here.
+    if (req.method === "GET" && (url.pathname === "/transaction" || url.pathname === "/refund")) {
+      const all = url.pathname === "/refund" ? [] : [...txs.values()];
+      const perPage = 50;
+      const page = Number(url.searchParams.get("page")) || 1;
+      return json(res, 200, {
+        status: true,
+        message: "Records retrieved",
+        data: all.slice((page - 1) * perPage, page * perPage).map((tx) => ({
+          id: tx.id,
+          status: tx.status,
+          reference: tx.reference,
+          amount: tx.amount,
+          currency: tx.currency,
+          paid_at: tx.paidAt ?? null,
+          created_at: tx.createdAt,
+          channel: "card",
+        })),
+        meta: { total: all.length, page, perPage, pageCount: Math.ceil(all.length / perPage) },
       });
     }
     json(res, 404, { status: false, message: "Not found" });

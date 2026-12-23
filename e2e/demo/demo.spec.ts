@@ -23,12 +23,12 @@ test("each demo account opens its pages", async ({ page }) => {
   await as(page, "client");
   for (const path of ["/portal", "/portal/requests", "/portal/invoices", "/portal/journals", "/portal/profile"]) await fitsPhone(page, path);
   await as(page, "staff");
-  for (const path of ["/staff", "/staff/requests", "/staff/clients", "/staff/refunds", "/staff/profile"]) await fitsPhone(page, path);
+  for (const path of ["/staff", "/staff/requests", "/staff/clients", "/staff/finance", "/staff/refunds", "/staff/profile"]) await fitsPhone(page, path);
   await as(page, "qa");
   // A role without the business figures still gets a working home, and no tab it can't use.
   await expect(page.getByRole("heading", { name: "Recently updated" })).toBeVisible();
   await expect(page.getByRole("banner").getByRole("link", { name: "Clients" })).toHaveCount(0);
-  for (const path of ["/staff", "/staff/requests", "/staff/clients", "/staff/refunds"]) await fitsPhone(page, path);
+  for (const path of ["/staff", "/staff/requests", "/staff/clients", "/staff/finance", "/staff/refunds"]) await fitsPhone(page, path);
   await as(page, "admin");
   await fitsPhone(page, "/staff/team");
 });
@@ -78,4 +78,20 @@ test("a refund needs a second person", async ({ page }) => {
   await page.goto("/staff/refunds");
   await page.getByRole("listitem").filter({ hasText: "Demo refund" }).getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText("Approved, not yet refunded")).toBeVisible();
+});
+
+test("finance work through a payment that doesn't add up", async ({ page }) => {
+  await as(page, "staff");
+  await page.goto("/staff/finance");
+  await page.getByRole("button", { name: "Mark as resolved" }).click();
+  await page.getByRole("button", { name: "Resolve", exact: true }).click();
+  await expect(page.getByText("Say what was done, in a few words.")).toBeVisible();
+  await page.getByLabel("What was done").fill("Refunded in Paystack");
+  await page.getByRole("button", { name: "Resolve", exact: true }).click();
+  await expect(page.getByText("Everything adds up.")).toBeVisible();
+  await page.getByRole("button", { name: "Check now" }).click();
+  await expect(page.getByText("Running", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Check now" })).toBeEnabled();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download CSV" }).click()]);
+  expect(download.suggestedFilename()).toMatch(/\.csv$/);
 });

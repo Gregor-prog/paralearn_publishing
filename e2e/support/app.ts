@@ -106,6 +106,8 @@ export async function joinStaff(page: Page, link: string, email: string, passwor
 export async function fitsPhone(page: Page, path: string, width = 360) {
   await page.setViewportSize({ width, height: 760 });
   await page.goto(path);
-  await page.waitForLoadState("networkidle");
+  // Loaded means a heading and no placeholder left. Not "networkidle": cancelled link prefetches can keep it from ever coming.
+  await expect(page.locator("main").getByRole("heading").first()).toBeVisible();
+  await expect(page.locator("main .skeleton")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width}px`).toBeLessThanOrEqual(width);
 }
