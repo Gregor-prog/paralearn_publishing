@@ -200,7 +200,7 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
   const steps = useMemo(() => {
     const list: { id: string; title: string; description?: string }[] = [
       { id: "service", title: "Service" },
-      { id: "project", title: "Your project" },
+      { id: "project", title: "Title & deadline" },
     ];
     for (const s of schema?.steps ?? []) list.push({ id: `schema:${s.id}`, title: s.title, description: s.description });
     // Declarations come before documents: the privacy notice and terms are accepted before anything is uploaded
@@ -224,14 +224,17 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
     setState((s) => (s ? { ...s, ...(typeof patch === "function" ? patch(s) : patch) } : s));
   }, []);
 
-  const setAnswer = (name: string, value: unknown) => {
-    update((s) => ({ answers: { ...s.answers, [name]: value } }));
+  const clearError = (name: string) =>
     setErrors((e) => {
       if (!e[name]) return e;
       const next = { ...e };
       delete next[name];
       return next;
     });
+
+  const setAnswer = (name: string, value: unknown) => {
+    update((s) => ({ answers: { ...s.answers, [name]: value } }));
+    clearError(name);
   };
 
   // ----- validation -----
@@ -606,7 +609,10 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
                   value={state.title}
                   maxLength={200}
                   placeholder={`e.g. ${service.division === "publishing" ? "Publishing my first novel" : "Chapter four analysis for my MSc thesis"}`}
-                  onChange={(e) => update({ title: e.target.value })}
+                  onChange={(e) => {
+                    update({ title: e.target.value });
+                    clearError("title");
+                  }}
                   aria-invalid={errors.title ? true : undefined}
                   aria-describedby={`r-title-help${errors.title ? " r-title-err" : ""}`}
                 />
@@ -629,7 +635,10 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
                   type="date"
                   min={todayInLagos()}
                   value={state.deadline}
-                  onChange={(e) => update({ deadline: e.target.value })}
+                  onChange={(e) => {
+                    update({ deadline: e.target.value });
+                    clearError("deadline");
+                  }}
                   aria-invalid={errors.deadline ? true : undefined}
                   aria-describedby={`r-deadline-help${errors.deadline ? " r-deadline-err" : ""}`}
                 />
@@ -786,7 +795,7 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
               </section>
               <section>
                 <h3>
-                  Your project
+                  Title &amp; deadline
                   <button type="button" onClick={() => goTo(1)}>
                     Edit<span className="sr-only"> project details</span>
                   </button>

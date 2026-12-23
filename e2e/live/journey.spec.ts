@@ -99,7 +99,7 @@ test("staff sign in with a password and a code", async ({ browser }) => {
 async function fillRequest(page: Page, title: string) {
   await page.goto("/request");
   await page.getByRole("radio", { name: /Dissertation support/i }).check();
-  await nextStep(page, "Your project");
+  await nextStep(page, "Title & deadline");
   await page.getByLabel("Project title").fill(title);
   await nextStep(page, "About your study");
   await page.getByLabel("Academic level").selectOption("masters");

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import logo from "@/assets/logo_1.jpg";
 import { MockBanner } from "@/components/ui/MockBanner";
 import { Loading } from "@/components/ui/bits";
@@ -37,6 +38,18 @@ function Header({ area }: { area: Area }) {
   const pathname = usePathname() ?? "";
   const { user, signOut } = useSession();
   const staff = isStaff(user);
+  const tabs = useRef<HTMLUListElement>(null);
+
+  // On a phone the tabs scroll sideways: keep the current one in view.
+  useEffect(() => {
+    const list = tabs.current;
+    const tab = list?.querySelector<HTMLElement>("[aria-current]");
+    if (!list || !tab) return;
+    const box = list.getBoundingClientRect();
+    const t = tab.getBoundingClientRect();
+    list.scrollLeft += t.left + t.width / 2 - (box.left + box.width / 2);
+  }, [pathname]);
+
   return (
     <header className={`app-head ${area === "staff" ? "app-head--cloth" : ""}`}>
       <a className="skip-link" href="#main">Skip to content</a>
@@ -72,7 +85,7 @@ function Header({ area }: { area: Area }) {
           </span>
         </div>
         <nav aria-label={area === "staff" ? "Staff desk" : "Client portal"}>
-          <ul className="app-tabs">
+          <ul className="app-tabs" ref={tabs}>
             {TABS[area].filter((t) => !t.roles || t.roles.some((r) => user?.roles.includes(r))).map((t) => {
               const active = t.exact ? pathname === t.href : pathname === t.href || pathname.startsWith(`${t.href}/`);
               return (

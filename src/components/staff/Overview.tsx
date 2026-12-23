@@ -135,11 +135,11 @@ function BusinessOverview() {
             <span className="stat__label">Overdue milestones</span>
           </div>
           <div className="stat">
-            <span className="stat__value money" style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)" }}>{formatNaira(o.invoicedKobo)}</span>
+            <span className="stat__value money">{formatNaira(o.invoicedKobo)}</span>
             <span className="stat__label">Invoiced</span>
           </div>
           <div className="stat">
-            <span className="stat__value money" style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)" }}>{formatNaira(o.collectedKobo)}</span>
+            <span className="stat__value money">{formatNaira(o.collectedKobo)}</span>
             <span className="stat__label">Collected ({rate}%)</span>
           </div>
         </div>

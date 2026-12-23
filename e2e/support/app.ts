@@ -104,7 +104,7 @@ export async function joinStaff(page: Page, link: string, email: string, passwor
 }
 
 /** Nothing may scroll sideways on a small phone, and everyone must be able to use the page. */
-export async function fitsPhone(page: Page, path: string, width = 360) {
+export async function fitsPhone(page: Page, path: string, width = 320) {
   await page.setViewportSize({ width, height: 760 });
   await page.goto(path);
   // Loaded means a heading and no placeholder left. Not "networkidle": cancelled link prefetches can keep it from ever coming.
