@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Arrow } from "@/components/ui/Arrow";
 import { sendContactEmail } from "@/lib/emailjs";
@@ -21,6 +22,14 @@ export interface ContactFormProps {
   withOrganisation?: boolean;
   subjectPrefix?: string;
   idPrefix?: string;
+  /** What the message starts out as. */
+  opening?: string;
+}
+
+/** The contact form, opened with the book title typed on the homepage (?title=). */
+export function TitledContactForm(props: ContactFormProps) {
+  const title = useSearchParams().get("title")?.trim().slice(0, 120);
+  return <ContactForm key={title} {...props} opening={title ? `Title: ${title}\n\n` : ""} />;
 }
 
 export default function ContactForm({
@@ -34,8 +43,9 @@ export default function ContactForm({
   withOrganisation = false,
   subjectPrefix,
   idPrefix = "c",
+  opening = "",
 }: ContactFormProps) {
-  const [form, setForm] = useState({ name: "", email: "", organisation: "", stage: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", organisation: "", stage: "", message: opening });
   const [picked, setPicked] = useState<string[]>([]);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [touched, setTouched] = useState(false);

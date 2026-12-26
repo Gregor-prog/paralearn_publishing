@@ -1,6 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Reveal } from "@/components/ui/Reveal";
-import ContactForm from "@/components/site/ContactForm";
+import ContactForm, { TitledContactForm } from "@/components/site/ContactForm";
 import { SERVICES } from "@/data/content";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
@@ -12,6 +13,7 @@ export const metadata = pageMetadata({
 });
 
 const STAGES = ["Still writing", "Draft finished", "Edited, needs design", "Ready to print"];
+const FORM = { stages: STAGES, needs: SERVICES.map((s) => s.spine) };
 
 export default function Contact() {
   return (
@@ -33,7 +35,9 @@ export default function Contact() {
       <section className="section">
         <div className="wrap contact-grid">
           <Reveal>
-            <ContactForm stages={STAGES} needs={SERVICES.map((s) => s.spine)} />
+            <Suspense fallback={<ContactForm {...FORM} />}>
+              <TitledContactForm {...FORM} />
+            </Suspense>
           </Reveal>
 
           <Reveal as="aside" className="cloth card-cloth" delay={120} aria-label="Contact details">
