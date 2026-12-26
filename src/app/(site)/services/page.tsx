@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Arrow } from "@/components/ui/Arrow";
 import { Reveal } from "@/components/ui/Reveal";
-import Shelf from "@/components/site/Shelf";
+import ServiceShelf from "@/components/site/press/ServiceShelf";
 import { AUTHOR_SHELF, DIVISION_SHELF } from "@/components/site/shelves";
 import { SERVICES } from "@/data/content";
 import { DIVISIONS } from "@/data/catalogue";
@@ -49,20 +49,15 @@ export default async function ServicesPage() {
         </div>
       </header>
 
-      <section className="section" aria-labelledby="divisions-title">
-        <div className="wrap">
-          <Reveal className="section-head">
-            <div>
-              <p className="kicker">The divisions</p>
-              <h2 id="divisions-title" className="display display--md">Six shelves, one house.</h2>
-            </div>
-            <p className="lede">Pull a spine to see who each division is for, then open it for the full list of services.</p>
-          </Reveal>
-          <Reveal>
-            <Shelf items={DIVISION_SHELF} id="divisions" label="Our divisions" initial={0} />
-          </Reveal>
-        </div>
-      </section>
+      <ServiceShelf
+        items={DIVISION_SHELF}
+        id="divisions"
+        kicker="The divisions"
+        title="Six shelves, one house."
+        lede="See who each division is for, then open it for the full list of services."
+        listTitle="Who it's for"
+        initial={0}
+      />
 
       <section className="section section--deep" aria-labelledby="catalogue-title">
         <div className="wrap">
@@ -107,22 +102,17 @@ export default async function ServicesPage() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="authors-title">
-        <div className="wrap">
-          <Reveal className="section-head">
-            <div>
-              <p className="kicker">For authors</p>
-              <h2 id="authors-title" className="display display--md">The book list</h2>
-            </div>
-            <p className="lede">
-              Nine services in the order an author needs them. Use one, or let us carry the whole book from draft to launch.
-            </p>
-          </Reveal>
-          <Reveal>
-            <Shelf items={AUTHOR_SHELF} id="authors" />
-          </Reveal>
+      <ServiceShelf
+        items={AUTHOR_SHELF}
+        id="authors"
+        kicker="For authors"
+        title="The book list"
+        lede="Nine services in the order an author needs them. Use one, or let us carry the whole book from draft to launch."
+      />
 
-          <ol className="svc" style={{ marginTop: "clamp(56px, 7vw, 96px)" }}>
+      <section className="section" style={{ paddingTop: "clamp(40px, 5vw, 72px)" }} aria-label="The nine author services in full">
+        <div className="wrap">
+          <ol className="svc">
             {SERVICES.map((s, i) => (
               <li id={s.slug} key={s.slug}>
                 <div>

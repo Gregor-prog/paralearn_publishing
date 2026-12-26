@@ -2,10 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Arrow } from "@/components/ui/Arrow";
 import { Reveal } from "@/components/ui/Reveal";
-import Shelf from "@/components/site/Shelf";
+import PressStory from "@/components/site/press/PressStory";
+import ServiceShelf from "@/components/site/press/ServiceShelf";
 import { AUTHOR_SHELF } from "@/components/site/shelves";
-import { Contents, Timeline } from "@/components/site/Contents";
-import { BOOKS, CONTACT_EMAIL, GENRES, images } from "@/data/content";
+import TitleWall from "@/components/site/press/TitleWall";
+import { Timeline } from "@/components/site/Contents";
+import { BOOKS, GENRES } from "@/data/content";
 import { BLOG_POSTS } from "@/data/posts";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -40,49 +42,23 @@ export default function Home() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="hero">
-        <div className="wrap hero__grid">
-          <div>
-            <p className="kicker rise">A publishing house in Port Harcourt</p>
-            <ProofHeadline />
-            <p className="lede rise" style={{ "--delay": "240ms" }}>
-              Editing, cover design, ISBN, printing and marketing for first-time authors, academics and storytellers.
-              One small team takes your book from manuscript to market.
-            </p>
-            <div className="hero__meta rise" style={{ "--delay": "340ms" }}>
-              <Link href="/contact" className="btn btn--primary">
-                Start your book <Arrow />
-              </Link>
-              <Link href="/services" className="link-arrow">
-                See what we do
-              </Link>
-            </div>
-          </div>
-
-          <figure className="hero__plate rise" style={{ "--delay": "200ms" }}>
-            <Image
-              className="hero__plate-img"
-              src={images.bookDisaster}
-              alt="Social Work with Disaster Victims, a recent Parakletus title, on a kitchen counter with oranges"
-              priority
-              sizes="(max-width: 900px) 440px, 40vw"
-            />
-            <div className="hero__stamp" aria-hidden="true">
-              <div>
-                3–6
-                <span>months</span>
-              </div>
-            </div>
-            <figcaption>
-              <span>
-                <strong>Social Work with Disaster Victims</strong>
-              </span>
-              <span>Manuscript to print</span>
-            </figcaption>
-          </figure>
+      {/* Hero, and the book being made */}
+      <PressStory>
+        <p className="kicker rise">A publishing house in Port Harcourt</p>
+        <ProofHeadline />
+        <p className="lede rise" style={{ "--delay": "240ms" }}>
+          Editing, cover design, ISBN, printing and marketing for first-time authors, academics and storytellers.
+          One small team takes your book from manuscript to market.
+        </p>
+        <div className="hero__meta rise" style={{ "--delay": "340ms" }}>
+          <Link href="/contact" className="btn btn--primary">
+            Start your book <Arrow />
+          </Link>
+          <Link href="/services" className="link-arrow">
+            See what we do
+          </Link>
         </div>
-      </section>
+      </PressStory>
 
       {/* What we publish */}
       <div className="genres" role="img" aria-label={`We publish: ${GENRES.join(", ")}`}>
@@ -92,58 +68,6 @@ export default function Home() {
           ))}
         </div>
       </div>
-
-      {/* The shelf */}
-      <section className="section" aria-labelledby="shelf-title">
-        <div className="wrap">
-          <Reveal className="section-head">
-            <div>
-              <p className="kicker">The shelf</p>
-              <h2 id="shelf-title" className="display display--lg">
-                Everything a book needs, under one roof.
-              </h2>
-            </div>
-            <p className="lede">
-              Pull a spine to see what&apos;s inside. Take one service or the whole set; your book stays in your name and your
-              voice.
-            </p>
-          </Reveal>
-          <Reveal>
-            <Shelf items={AUTHOR_SHELF} />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Promise */}
-      <section className="section cloth" aria-label="Our promise">
-        <div className="wrap pull">
-          <div className="pull__mark" aria-hidden="true">“</div>
-          <Reveal as="blockquote">
-            <p>
-              Finishing a manuscript should be the <em>beginning</em> of your book&apos;s life, not the end of it.
-            </p>
-            <footer>
-              <strong>The Parakletus promise</strong>
-              Tailored guidance from people, speed from good tools.
-            </footer>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Contents */}
-      <section className="section section--deep" aria-labelledby="contents-title">
-        <div className="wrap">
-          <Reveal className="section-head">
-            <div>
-              <p className="kicker">How it works</p>
-              <h2 id="contents-title" className="display display--lg">Contents</h2>
-            </div>
-            <p className="lede">Five chapters, one team, and a schedule you can plan a launch around.</p>
-          </Reveal>
-          <Contents />
-          <Timeline />
-        </div>
-      </section>
 
       {/* From the press */}
       <section className="section" aria-labelledby="press-title">
@@ -172,6 +96,44 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* The shelf */}
+      <ServiceShelf
+        items={AUTHOR_SHELF}
+        id="shelf"
+        kicker="The shelf"
+        title="Everything a book needs, under one roof."
+        lede="Take one service or the whole set; your book stays in your name and your voice."
+      />
+
+      {/* Promise */}
+      <section className="section cloth" aria-label="Our promise">
+        <div className="wrap pull">
+          <div className="pull__mark" aria-hidden="true">“</div>
+          <Reveal as="blockquote">
+            <p>
+              Finishing a manuscript should be the <em>beginning</em> of your book&apos;s life, not the end of it.
+            </p>
+            <footer>
+              <strong>The Parakletus promise</strong>
+              Tailored guidance from people, speed from good tools.
+            </footer>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* How long it takes */}
+      <section className="section" aria-labelledby="time-title">
+        <div className="wrap">
+          <Reveal>
+            <p className="kicker">How long it takes</p>
+            <h2 id="time-title" className="display display--lg" style={{ maxWidth: "18ch" }}>
+              In your hands in three to six months.
+            </h2>
+          </Reveal>
+          <Timeline />
         </div>
       </section>
 
@@ -223,24 +185,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="section" aria-labelledby="cta-title">
-        <div className="wrap cta-band">
-          <Reveal>
-            <h2 id="cta-title" className="display display--xl">
-              Send us your <em>first chapter</em>.
-            </h2>
-          </Reveal>
-          <Reveal className="cta-band__actions" delay={120}>
-            <Link href="/contact" className="btn btn--primary">
-              Start your book <Arrow />
-            </Link>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="btn btn--ghost">
-              Email the editors
-            </a>
-          </Reveal>
-        </div>
-      </section>
+      {/* The blank cover */}
+      <TitleWall />
     </>
   );
 }

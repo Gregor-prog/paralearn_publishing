@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-NG" className={`${literata.variable} ${manrope.variable}`}>
       <head>
         <noscript>
-          <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
+          <style>{`.reveal{opacity:1!important;transform:none!important}.scene{min-height:0!important}`}</style>
         </noscript>
       </head>
       <body>{children}</body>
