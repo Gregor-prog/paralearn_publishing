@@ -1,7 +1,7 @@
 import FeedbackForm from "@/components/site/FeedbackForm";
 import { pageMetadata } from "@/lib/metadata";
 
-/** Shared with clients by link, so it isn't in the menu, the sitemap or search results. */
+/** Reached from the home page or a shared link; kept out of the menu, the sitemap and search results. */
 export const metadata = {
   ...pageMetadata({
     title: "2026 customer feedback",
