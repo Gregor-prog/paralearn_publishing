@@ -56,6 +56,8 @@ export NEXT_PUBLIC_SITE_URL="http://localhost:$WEB_PORT"
 export E2E_BASE_URL="$NEXT_PUBLIC_SITE_URL"
 if [ "$SUITE" = demo ]; then
   export NEXT_PUBLIC_API_MOCK=1
+  # Placeholders: the tests intercept EmailJS, so nothing is ever sent.
+  export NEXT_PUBLIC_EMAILJS_SERVICE_ID=e2e NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=e2e NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=e2e
 else
   export NEXT_PUBLIC_API_MOCK=0 BACKEND_URL="http://127.0.0.1:$API_PORT"
 fi

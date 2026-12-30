@@ -3,13 +3,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Arrow } from "@/components/ui/Arrow";
 import { TextField } from "@/components/ui/fields";
+import { sendContactEmail } from "@/lib/emailjs";
 import {
   ASPECTS,
   checkFeedback,
   EMPTY_FEEDBACK,
+  feedbackMessage,
   LIKELIHOOD,
   OTHER_SERVICE,
   RATINGS,
+  replyAddress,
   RESPONDENTS,
   SERVICES,
   SHORT_MAX,
@@ -87,16 +90,15 @@ export default function FeedbackForm() {
     reference.current ??= newReference();
     setStatus("sending");
     try {
-      const res = await fetch("/api/feedback", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...form, reference: reference.current, website: trap.current?.value ?? "" }),
-      });
-      if (res.ok) return setStatus("sent");
-      const data = (await res.json().catch(() => null)) as { error?: string } | null;
-      setFailure(data?.error ?? `That didn't send. Please try again, or email us at ${CONTACT_EMAIL}.`);
-    } catch {
-      setFailure("We couldn't reach our website. Check your connection and try again. Your answers are still here.");
+      // A field people can't see. Only bots fill it in; let them think it worked.
+      if (!trap.current?.value) {
+        // Without an email address to reply to, replies go to our own inbox.
+        await sendContactEmail(`Customer feedback 2026 (${form.service})`, replyAddress(form) ?? CONTACT_EMAIL, feedbackMessage(form, reference.current));
+      }
+      return setStatus("sent");
+    } catch (err) {
+      console.warn("Feedback not sent", err);
+      setFailure(`We couldn't send your feedback just now. Your answers are still here, so please try again, or email ${CONTACT_EMAIL}.`);
     }
     setStatus("idle");
   };
