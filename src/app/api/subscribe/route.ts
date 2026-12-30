@@ -5,6 +5,8 @@
 // existing Vercel settings keep working, but they should be renamed and the key rotated, since
 // earlier builds shipped it to the browser.
 
+import { brevo, brevoKey, TEAM_SENDER } from "@/lib/server/brevo";
+
 const WELCOME_HTML = `<!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8"><title>Welcome to Parakletus Publishing</title></head>
@@ -33,19 +35,10 @@ const WELCOME_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
-function brevo(path: string, apiKey: string, body: unknown) {
-  return fetch(`https://api.brevo.com/v3/${path}`, {
-    method: "POST",
-    headers: { accept: "application/json", "api-key": apiKey, "content-type": "application/json" },
-    body: JSON.stringify(body),
-    cache: "no-store",
-  });
-}
-
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 
 export async function POST(req: Request) {
-  const apiKey = process.env.BREVO_API_KEY || process.env.VITE_BREVO_API_KEY;
+  const apiKey = brevoKey();
   const listId = parseInt(process.env.BREVO_LIST_ID || process.env.VITE_BREVO_LIST_ID || "", 10);
   if (!apiKey || !listId) return fail(500, "Newsletter signup isn't configured yet. Please email us instead.");
 
@@ -62,7 +55,7 @@ export async function POST(req: Request) {
     }
 
     const welcome = await brevo("smtp/email", apiKey, {
-      sender: { email: "parakletuspublishing@gmail.com", name: "Parakletus Publishing" },
+      sender: TEAM_SENDER,
       to: [{ email }],
       subject: "Welcome to Notes from the Press",
       htmlContent: WELCOME_HTML,
