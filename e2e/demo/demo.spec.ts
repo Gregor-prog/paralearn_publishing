@@ -98,7 +98,7 @@ test("finance work through a payment that doesn't add up", async ({ page }) => {
 
 test("public pages fit a phone and pass the accessibility checks", async ({ page }) => {
   test.setTimeout(90_000);
-  for (const path of ["/", "/services", "/institutions", "/doi", "/about", "/contact", "/request", "/login", "/register", "/policies/privacy"]) await fitsPhone(page, path);
+  for (const path of ["/", "/services", "/institutions", "/doi", "/about", "/contact", "/feedback", "/request", "/login", "/register", "/policies/privacy"]) await fitsPhone(page, path);
 });
 
 test("signing in needs no mouse", async ({ page }) => {
@@ -115,4 +115,42 @@ test("signing in needs no mouse", async ({ page }) => {
   await page.keyboard.type(PASSWORD);
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/portal/);
+});
+
+test("anyone can send feedback on a phone, without signing in", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/feedback");
+  const send = page.getByRole("button", { name: "Send feedback" });
+
+  await send.click();
+  await expect(page.getByText("Choose the service you're reviewing.")).toBeVisible();
+  await expect(page.getByText("Rate your overall experience, or choose N/A.")).toBeVisible();
+
+  await page.getByRole("radio", { name: "Other service" }).check();
+  await page.getByLabel("Which service was it?").fill("Cover design");
+  await page.getByRole("group", { name: "Overall experience" }).getByRole("radio", { name: /^5\s+Very satisfied$/ }).check();
+  await page.getByRole("group", { name: "Clarity of fees" }).getByRole("radio", { name: /^N\/A/ }).check();
+  await page.getByRole("radio", { name: "10", exact: true }).check();
+  await page.getByLabel("What worked well for you?").fill("Quick replies");
+
+  // Contact details are needed only by someone who asks for a reply.
+  await page.getByLabel("Please contact me about my feedback.").check();
+  await send.click();
+  await expect(page.getByText("Add an email address or phone number so we can reach you.")).toBeVisible();
+  await page.getByLabel("Please contact me about my feedback.").uncheck();
+
+  // A failed send keeps the answers, and the retry carries the same reference.
+  const sent: Record<string, unknown>[] = [];
+  await page.route("**/api/feedback", async (route) => {
+    sent.push(route.request().postDataJSON());
+    await (sent.length === 1 ? route.abort() : route.fulfill({ json: { ok: true } }));
+  });
+  await send.click();
+  await expect(page.getByText("Your answers are still here.")).toBeVisible();
+  await expect(page.getByLabel("What worked well for you?")).toHaveValue("Quick replies");
+  await send.click();
+  await expect(page.getByRole("heading", { name: "Thank you for your feedback." })).toBeFocused();
+  expect(sent[1]).toEqual(sent[0]);
+  expect(sent[1]).toMatchObject({ service: "Other service", otherService: "Cover design", ratings: { overall: "5", fees: "N/A" }, recommend: "10", contact: "", mayPublish: false });
+  errors = errors.filter((e) => !e.includes("ERR_FAILED")); // the reply lost on purpose
 });
