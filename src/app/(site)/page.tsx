@@ -185,6 +185,24 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Customer feedback */}
+      <section className="section section--tight section--deep" aria-labelledby="feedback-title">
+        <div className="wrap cta-band">
+          <Reveal>
+            <p className="kicker">2026 customer feedback</p>
+            <h2 id="feedback-title" className="display display--md" style={{ maxWidth: "22ch" }}>
+              Worked with us in 2026? Tell us how we <em>did</em>.
+            </h2>
+            <p className="lede" style={{ marginTop: 20 }}>It takes about 3 minutes, and you don&apos;t need to give your name.</p>
+          </Reveal>
+          <Reveal className="cta-band__actions" delay={120}>
+            <Link href="/feedback" className="btn btn--primary">
+              Give feedback <Arrow />
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+
       {/* The blank cover */}
       <TitleWall />
     </>

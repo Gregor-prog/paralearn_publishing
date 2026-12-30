@@ -119,7 +119,9 @@ test("signing in needs no mouse", async ({ page }) => {
 
 test("anyone can send feedback on a phone, without signing in", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/feedback");
+  await page.goto("/");
+  await page.getByRole("link", { name: "Give feedback" }).click();
+  await page.waitForURL(/\/feedback$/);
   const send = page.getByRole("button", { name: "Send feedback" });
 
   await send.click();
