@@ -140,17 +140,19 @@ test("anyone can send feedback on a phone, without signing in", async ({ page })
   await page.getByLabel("Please contact me about my feedback.").uncheck();
 
   // A failed send keeps the answers, and the retry carries the same reference.
-  const sent: Record<string, unknown>[] = [];
-  await page.route("**/api/feedback", async (route) => {
+  const sent: { template_params: { Email: string; message: string } }[] = [];
+  await page.route("https://api.emailjs.com/**", async (route) => {
     sent.push(route.request().postDataJSON());
-    await (sent.length === 1 ? route.abort() : route.fulfill({ json: { ok: true } }));
+    await (sent.length === 1 ? route.abort() : route.fulfill({ body: "OK", headers: { "access-control-allow-origin": "*" } }));
   });
   await send.click();
-  await expect(page.getByText("Your answers are still here.")).toBeVisible();
+  await expect(page.getByText("Your answers are still here")).toBeVisible();
   await expect(page.getByLabel("What worked well for you?")).toHaveValue("Quick replies");
   await send.click();
   await expect(page.getByRole("heading", { name: "Thank you for your feedback." })).toBeFocused();
-  expect(sent[1]).toEqual(sent[0]);
-  expect(sent[1]).toMatchObject({ service: "Other service", otherService: "Cover design", ratings: { overall: "5", fees: "N/A" }, recommend: "10", contact: "", mayPublish: false });
+  expect(sent[1].template_params).toEqual(sent[0].template_params);
+  const { Email, message } = sent[1].template_params;
+  expect(Email).toBe("parakletuspublishing@gmail.com"); // nobody to reply to
+  for (const line of ["Service: Other service (Cover design)", "Overall experience: 5 of 5, very satisfied", "Clarity of fees: N/A", "(0 to 10): 10", "What worked well: Quick replies", "Wants us to contact them: No"]) expect(message).toContain(line);
   errors = errors.filter((e) => !e.includes("ERR_FAILED")); // the reply lost on purpose
 });
