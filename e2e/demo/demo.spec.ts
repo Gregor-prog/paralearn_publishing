@@ -158,3 +158,82 @@ test("anyone can send feedback on a phone, without signing in", async ({ page })
   for (const line of ["Service: Other service (Cover design)", "Overall experience: 5 of 5, very satisfied", "Clarity of fees: N/A", "(0 to 10): 10", "What worked well: Quick replies", "Wants us to contact them: No"]) expect(message).toContain(line);
   errors = errors.filter((e) => !e.includes("ERR_FAILED")); // the reply lost on purpose
 });
+
+test("the team hears about a new sign-up, and the visitor never waits for that", async ({ page }) => {
+  const sent: Record<string, string>[] = [];
+  let working = true;
+  await page.route("https://api.emailjs.com/**", async (route) => {
+    sent.push((route.request().postDataJSON() as { template_params: Record<string, string> }).template_params);
+    await route.fulfill(working ? { status: 200, body: "OK" } : { status: 412, body: "Gmail_API: Invalid grant" });
+  });
+  const register = async (email: string) => {
+    await page.goto("/register");
+    await page.getByLabel("First name").fill("Ada");
+    await page.getByLabel("Last name").fill("Okafor");
+    await page.getByLabel("Email", { exact: true }).fill(email);
+    await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await page.getByLabel("Confirm password").fill(PASSWORD);
+    await page.getByRole("checkbox").first().check();
+    await page.getByRole("button", { name: "Create account" }).click();
+  };
+  await register("ada@new.test");
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toMatchObject({ username: "New sign-up: Ada Okafor", Email: "ada@new.test" });
+  expect(sent[0].message).toContain("/staff/clients");
+  expect(JSON.stringify(sent)).not.toContain(PASSWORD);
+
+  // The same address again: no second email, and the visitor is told what to do.
+  await register("ada@new.test");
+  await expect(page.getByText(/already exists\. Sign in, or reset your password/)).toBeVisible();
+  expect(sent).toHaveLength(1);
+
+  // EmailJS down: signing up still works.
+  working = false;
+  await register("ben@new.test");
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await expect.poll(() => sent.length).toBe(2);
+  // The browser's own note of the refused email, and nothing else.
+  await expect.poll(() => errors).toEqual([expect.stringContaining("412")]);
+  errors = [];
+});
+
+test("the team hears about a new request, without the client's project details", async ({ page }) => {
+  const sent: Record<string, string>[] = [];
+  await page.route("https://api.emailjs.com/**", async (route) => {
+    sent.push((route.request().postDataJSON() as { template_params: Record<string, string> }).template_params);
+    await route.fulfill({ status: 200, body: "OK" });
+  });
+  const next = async (step: string) => {
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.locator("#step-title")).toHaveText(step);
+  };
+  await as(page, "client");
+  await page.goto("/request");
+  await page.getByRole("radio", { name: /Dissertation support/i }).check();
+  await next("Title & deadline");
+  await page.getByLabel("Project title").fill("A private working title");
+  await next("About your study");
+  await page.getByLabel("Academic level").selectOption("masters");
+  await page.getByLabel("Discipline / field of study").fill("Public health");
+  await page.getByLabel("Institution").fill("University of Port Harcourt");
+  await next("Your project");
+  await page.getByLabel("Topic or working title").fill("A private topic");
+  await page.getByLabel("Methodology", { exact: true }).first().selectOption("quantitative");
+  await page.getByLabel("Referencing style").selectOption("apa7");
+  await page.getByRole("checkbox", { name: "Results / analysis" }).check();
+  await next("Timeline and files");
+  await next("Declarations");
+  for (const box of await page.getByRole("group", { name: "Required" }).getByRole("checkbox").all()) await box.check();
+  await next("Documents");
+  await next("Review & submit");
+  await page.getByRole("button", { name: "Submit request" }).click();
+  const heading = page.getByRole("heading", { name: /Your reference is PP-\d{4}-\d{6}/ });
+  await expect(heading).toBeVisible();
+  const reference = (await heading.innerText()).match(/PP-\d{4}-\d{6}/)![0];
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0].username).toBe(`New request ${reference}`);
+  expect(sent[0].message).toContain("Dissertation support");
+  expect(sent[0].message).toMatch(/\/staff\/requests\/\S+/);
+  expect(JSON.stringify(sent)).not.toMatch(/private/i);
+});

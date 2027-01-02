@@ -399,7 +399,7 @@ route("POST", "/auth/register", ({ body: b }) => {
   if (errors.length) throw new HttpError(400, errors.join(". "), "VALIDATION_FAILED");
   const d = load();
   if (d.users.some((u) => u.email.toLowerCase() === input.email!.toLowerCase())) {
-    throw new HttpError(409, "An account with this email already exists. Try signing in or resetting your password.", "EMAIL_TAKEN");
+    throw new HttpError(409, "An account with this email already exists. Try signing in or resetting your password.", "EMAIL_IN_USE");
   }
   const institution = input.accountType === "institution";
   const user: User = {
