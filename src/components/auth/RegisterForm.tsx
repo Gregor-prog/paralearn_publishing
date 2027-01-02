@@ -9,6 +9,7 @@ import { api } from "@/lib/api/endpoints";
 import { ApiError, MOCK_MODE, errorMessage } from "@/lib/api/client";
 import type { AccountType } from "@/lib/api/types";
 import { EMAIL_RE, safeNext } from "@/lib/nav";
+import { tellTeamAboutSignUp } from "@/lib/team-email";
 import MockEmailLink from "./MockEmailLink";
 
 type Form = {
@@ -77,9 +78,15 @@ export default function RegisterForm() {
         accountType: form.accountType,
         organisationName: form.accountType === "institution" ? form.organisationName.trim() : undefined,
       });
+      tellTeamAboutSignUp({
+        name: `${form.firstName.trim()} ${form.lastName.trim()}`,
+        email: form.email.trim().toLowerCase(),
+        country: form.country.trim(),
+        organisation: form.accountType === "institution" ? form.organisationName.trim() : undefined,
+      });
       setDone(form.email.trim().toLowerCase());
     } catch (err) {
-      setError(err instanceof ApiError && err.code === "EMAIL_TAKEN" ? "An account with this email already exists. Sign in, or reset your password." : errorMessage(err));
+      setError(err instanceof ApiError && err.code === "EMAIL_IN_USE" ? "An account with this email already exists. Sign in, or reset your password." : errorMessage(err));
     } finally {
       setBusy(false);
     }

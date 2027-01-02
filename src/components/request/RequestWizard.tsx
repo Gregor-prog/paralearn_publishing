@@ -11,6 +11,7 @@ import { ApiError, errorMessage, loginUrl } from "@/lib/api/client";
 import type { Attachment, Declarations, FormSchema, RequestDetail, ServiceWithForm, User } from "@/lib/api/types";
 import { formatBytes, isoToLagosDate, lagosDateToIso, todayInLagos } from "@/lib/format";
 import { PRICING_NOTE, priceLabel } from "@/lib/pricing";
+import { tellTeamAboutRequest } from "@/lib/team-email";
 import DynamicField, { displayAnswer, validateField, type Answers } from "./DynamicField";
 
 const STORE_KEY = "pp_request_in_progress";
@@ -369,6 +370,12 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
     }
   };
 
+  const received = (r: RequestDetail) => {
+    clearStoredRequest();
+    setSubmitted(r);
+    tellTeamAboutRequest({ id: r.id, reference: r.reference, service: r.service.name, name: r.client.name, email: r.client.email });
+  };
+
   const submit = async () => {
     if (!state) return;
     const bad = firstInvalidStep(state);
@@ -410,8 +417,7 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
           submit: true,
         });
       }
-      clearStoredRequest();
-      setSubmitted(result);
+      received(result);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) return; // redirected to sign in; answers are stored
@@ -419,9 +425,8 @@ export default function RequestWizard({ catalogue }: { catalogue: ServiceWithFor
         // An earlier try went through, but its answer never reached this page.
         const sent = await api.requests.get(state.draftId).catch(() => null);
         if (sent) {
-          clearStoredRequest();
           setSentEarlier(true);
-          setSubmitted(sent);
+          received(sent);
           return;
         }
       }
